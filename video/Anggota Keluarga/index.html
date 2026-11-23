@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pancasila — Video Interaktif Pancasila Kelas 1 SD</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      overflow-x: auto;
+    }
+
+    .nav-link {
+      background: none;
+      border: 0;
+      padding: 4px 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: #475569;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    main {
+      max-width: 1024px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .lesson-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .meta-line {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 4px 0 0;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .progress-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: #475569;
+      margin: 0;
+    }
+
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .stage.hotspot-mode {
+      cursor: crosshair;
+    }
+
+    #myVideo {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #000000;
+    }
+
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.4);
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #ffffff;
+    }
+
+    .play-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 999px;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.4);
+      font-size: 28px;
+      padding-left: 4px;
+    }
+
+    .start-label {
+      margin-top: 14px;
+      background: rgba(2, 6, 23, 0.85);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .video-error-box {
+      position: absolute;
+      inset: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 12px;
+    }
+
+    .video-error-box p {
+      margin: 0;
+      max-width: 440px;
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .quiz-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .quiz-card {
+      width: 100%;
+      max-width: 580px;
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(2, 6, 23, 0.35);
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .quiz-prompt {
+      margin: 0;
+      font-size: clamp(17px, 2.2vw, 22px);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .options-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    .opt-btn {
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: #f0f9ff;
+      border-color: #38bdf8;
+    }
+
+    .opt-btn.correct {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: #064e3b;
+    }
+
+    .opt-btn.wrong {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: #78350f;
+    }
+
+    .opt-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid;
+      font-size: 14px;
+    }
+
+    .feedback-box.correct {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: #064e3b;
+    }
+
+    .feedback-box.wrong {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: #78350f;
+    }
+
+    .feedback-title {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .feedback-desc {
+      margin: 4px 0 0;
+      line-height: 1.45;
+      color: #334155;
+    }
+
+    .feedback-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hotspot-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(2, 6, 23, 0.9);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .hotspot-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(2, 6, 23, 0.92);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hotspot-pin {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      transform: translate(-50%, -50%);
+      border: 4px solid #fbbf24;
+      background: rgba(251, 191, 36, 0.25);
+      pointer-events: none;
+    }
+
+    .hotspot-pin.correct {
+      border-color: #34d399;
+      background: rgba(52, 211, 153, 0.28);
+    }
+
+    .controls-wrap {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .timeline-row {
+      position: relative;
+      height: 28px;
+      display: flex;
+      align-items: center;
+    }
+
+    .timeline-track {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .timeline-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      width: 0%;
+    }
+
+    .cp-pin {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    .cp-pin.done {
+      background: var(--emerald);
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+
+    .cp-pin.wrong {
+      background: var(--amber);
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+
+    .controls-bar {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .time-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .speed-btn {
+      border: 0;
+      background: transparent;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .summary-list {
+      margin-top: 14px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+
+    .hint-footer {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" id="brandBtn" type="button">Pancasila</button>
+      <nav class="nav-links" id="chapterNav" aria-label="Bagian materi pancaindra"></nav>
+      <button class="btn-primary" id="restartTopBtn" type="button">Ulangi Video</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="lesson-head">
+      <div>
+        <div class="meta-line">Pancasila Kelas 1 SD · Anggota Keluarga</div>
+        <h1>Mengenal Anggota Keluarga</h1>
+      </div>
+      <p class="progress-text" id="progressText">Soal Selesai: 0 dari 5</p>
+    </div>
+
+    <div class="player-card">
+      <div class="stage" id="stage">
+        <!-- GANTI src="video-pancaindra.mp4" dengan nama file MP4 Anda -->
+        <video
+          id="myVideo"
+          src="Anggota Keluarga.mp4"
+          playsinline
+          preload="metadata"
+        ></video>
+
+        <!-- Pesan jika file MP4 tidak ditemukan -->
+        <div class="video-error-box hidden" id="videoErrorBox">
+          <strong style="font-size:16px;">File video MP4 belum ditemukan</strong>
+          <p>
+            Letakkan file <code style="color:#7dd3fc;">video-pancaindra.mp4</code> di folder yang sama dengan file HTML ini,
+            atau pilih file video MP4 langsung dari perangkat Anda:
+          </p>
+          <label class="btn-primary" style="display:inline-block;">
+            Pilih File Video (.mp4)
+            <input type="file" id="pickMp4Input" accept="video/mp4,video/webm,video/*" class="hidden" />
+          </label>
+        </div>
+
+        <button class="start-overlay" id="startOverlay" type="button">
+          <span class="play-circle">▶</span>
+          <span class="start-label">Mulai Video Anggota Keluarga</span>
+        </button>
+
+        <!-- Overlay Soal Pilihan Ganda / Benar-Salah -->
+        <div class="quiz-backdrop hidden" id="standardQuizOverlay">
+          <div class="quiz-card">
+            <div class="quiz-meta">
+              <span id="quizMetaLeft"></span>
+              <span id="quizMetaRight"></span>
+            </div>
+            <h3 class="quiz-prompt" id="quizPrompt"></h3>
+            <div class="options-grid" id="quizOptions"></div>
+            <div class="feedback-box hidden" id="quizFeedback">
+              <p class="feedback-title" id="feedbackTitle"></p>
+              <p class="feedback-desc" id="feedbackDesc"></p>
+              <div class="feedback-actions" id="feedbackActions"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overlay Soal Hotspot (Klik Objek di Video) -->
+        <div class="hotspot-top hidden" id="hotspotTop">
+          <div class="quiz-meta" style="color:#bae6fd; margin-bottom:4px;">
+            <span id="hotspotMetaLeft"></span>
+            <span id="hotspotMetaRight"></span>
+          </div>
+          <p class="quiz-prompt" style="font-size:18px;" id="hotspotPrompt"></p>
+        </div>
+
+        <div class="hotspot-pin hidden" id="hotspotPin"></div>
+
+        <div class="hotspot-bottom hidden" id="hotspotBottom">
+          <div id="hotspotMessage" style="font-size:13px;">
+            Klik langsung benda pada gambar video di atas.
+          </div>
+          <div class="ctrl-group" id="hotspotActions">
+            <button class="btn-secondary" type="button" id="toggleHotspotTextBtn">
+              Pilih lewat tombol teks
+            </button>
+          </div>
+          <div id="hotspotFallbackOptions" class="ctrl-group hidden" style="width:100%;"></div>
+        </div>
+
+        <!-- Overlay Rapor Akhir di Dalam Video -->
+        <div class="quiz-backdrop hidden" id="endOverlay">
+          <div class="quiz-card">
+            <div class="quiz-meta">
+              <span style="color:#0369a1; font-weight:600;">Video Pelajaran Selesai</span>
+              <span id="endScorePct"></span>
+            </div>
+            <h3 class="quiz-prompt" id="endTitle">Ringkasan Belajar Kamu</h3>
+            <div class="summary-list" id="endSummaryList"></div>
+            <div class="feedback-actions" style="margin-top:16px;">
+              <button class="btn-primary" type="button" id="retryAllBtn">Tonton Ulang dari Awal</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-wrap">
+        <div class="timeline-row">
+          <div class="timeline-track" id="timelineTrack">
+            <div class="timeline-fill" id="timelineFill"></div>
+          </div>
+          <div id="checkpointPins"></div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="ctrl-group">
+            <button class="btn-primary" type="button" id="playPauseBtn">Putar</button>
+            <button class="btn-secondary" type="button" id="back5Btn">-5d</button>
+            <button class="btn-secondary" type="button" id="fwd5Btn">+5d</button>
+            <span class="time-readout" id="timeReadout">00:00 / 00:00</span>
+          </div>
+
+          <div class="ctrl-group">
+            <button class="btn-secondary" type="button" id="soundBtn">Suara Aktif</button>
+            <div class="speed-group" id="speedGroup">
+              <button class="speed-btn" data-rate="0.75" type="button">0.75x</button>
+              <button class="speed-btn active" data-rate="1" type="button">1x</button>
+              <button class="speed-btn" data-rate="1.25" type="button">1.25x</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint-footer">
+      Video akan berhenti otomatis pada angka 1 sampai 5 di garis waktu untuk memunculkan kuis.
+    </p>
+  </main>
+
+  <script>
+    // 1. ATUR BAB MATERI (sesuaikan detik start sesuai video MP4 Anda)
+    const CHAPTERS = [
+      { id: 'Sifat', organ: 'Sifat', start: 0 },
+      { id: 'ikal', organ: 'ikal', start: 25 },
+      { id: 'Ayah', organ: 'Ayah', start: 42 },
+      { id: 'melukis', organ: 'melukis', start: 55 },
+      { id: 'Mirah', organ: 'Mirah', start: 65 }
+    ];
+
+    // 2. ATUR DAFTAR SOAL DI TENGAH VIDEO (sesuaikan timestampSec & rewindToSec dengan MP4 Anda)
+    const CHECKPOINTS = [
+      {
+        id: 'cp-1',
+        timestampSec: 23,
+        rewindToSec: 0,
+        senseName: 'Anggota keluarga memiliki sifat beragam',
+        type: 'multiple-choice',
+        typeLabel: 'Pilihan Ganda',
+        prompt: 'Anggota keluarga memiliki sifat yang berbeda-beda. Apa yang harus dilakukan setiap anggota keluarga?',
+        options: [
+          { id: 'Saling menjauh', label: 'Saling menjauh' },
+          { id: 'Saling menghargai', label: 'Saling menghargai' },
+          { id: 'Saling bersaing', label: 'Saling bersaing' },
+          { id: 'Saling mengejek', label: 'Saling mengejek' }
+        ],
+        correctId: 'Saling menghargai',
+        explanation: 'Benar!'
+      },
+      {
+        id: 'cp-2',
+        timestampSec: 41.5,
+        rewindToSec: 0,
+        senseName: 'anggota keluarga Mirah yang berambut ikal',
+        type: 'multiple-choice',
+        typeLabel: 'Pilihan Ganda',
+        prompt: 'Siapa saja anggota keluarga Mirah yang berambut ikal?',
+        options: [
+          { id: 'Ibu dan Mirah', label: 'Ibu dan Mirah' },
+          { id: 'Ibu dan Adik', label: 'Ibu dan Adik' },
+          { id: 'Ayah dan Adik Mirah', label: 'Ayah dan Adik Mirah' },
+          { id: 'Ayah dan Ibu', label: 'Ayah dan Ibu' }
+        ],
+        correctId: 'Ayah dan Adik Mirah',
+        explanation: 'Benar!'
+      },
+      {
+        id: 'cp-3',
+        timestampSec: 51,
+        rewindToSec: 0,
+        senseName: 'kegemaran Ayah Mirah?',
+        type: 'multiple-choice',
+        typeLabel: 'Pilihan Ganda',
+        prompt: 'Apa kegemaran Ayah Mirah?',
+        options: [
+          { id: 'Membaca buku', label: 'Membaca buku' },
+          { id: 'Melukis', label: 'Melukis' },
+          { id: 'Membuat kue', label: 'Membuat kue' },
+          { id: 'Fotografi', label: 'Fotografi' }
+        ],
+        correctId: 'Fotografi',
+        explanation: 'Benar!'
+      },
+      {
+        id: 'cp-4',
+       timestampSec: 65,
+        rewindToSec: 0,
+        senseName: 'melukis di keluarga Mirah?',
+        type: 'multiple-choice',
+        typeLabel: 'Pilihan Ganda',
+        prompt: 'Siapa yang tekun melukis di keluarga Mirah?',
+        options: [
+          { id: 'Mirah', label: 'Mirah' },
+          { id: 'SIbu', label: 'Ibu' },
+          { id: 'Ayah', label: 'Ayah' },
+          { id: 'Adik Mirah', label: 'Adik Mirah' }
+        ],
+        correctId: 'Mirah',
+        explanation: 'Benar!'
+      },
+      {
+        id: 'cp-5',
+        timestampSec: 72,
+        rewindToSec: 72,
+        senseName: 'bagaimana keluarga Mirah?',
+        type: 'multiple-choice',
+        typeLabel: 'Pilihan Ganda',
+        prompt: 'Meskipun memiliki banyak perbedaan, bagaimana keluarga Mirah?',
+        options: [
+          { id: 'Sering bertengkar', label: 'Sering bertengkar' },
+          { id: 'Sangat rukun dan saling menghargai', label: 'Sangat rukun dan saling menghargai' },
+          { id: 'Tidak pernah berkumpul', label: 'Tidak pernah berkumpul' },
+          { id: 'Memiliki sifat yang sama', label: 'Memiliki sifat yang sama' }
+        ],
+        correctId: 'Sangat rukun dan saling menghargai',
+        explanation: 'Tepat!'
+      }
+    ];
+
+    let duration = 0;
+    let currentTime = 0;
+    let prevTime = 0;
+    let isPlaying = false;
+    let hasEnded = false;
+    let playbackRate = 1;
+    let soundEnabled = true;
+    let activeCheckpoint = null;
+    let answers = {};
+
+    const el = {
+      video: document.getElementById('myVideo'),
+      videoErrorBox: document.getElementById('videoErrorBox'),
+      pickMp4Input: document.getElementById('pickMp4Input'),
+      chapterNav: document.getElementById('chapterNav'),
+      progressText: document.getElementById('progressText'),
+      stage: document.getElementById('stage'),
+      startOverlay: document.getElementById('startOverlay'),
+      standardQuizOverlay: document.getElementById('standardQuizOverlay'),
+      quizMetaLeft: document.getElementById('quizMetaLeft'),
+      quizMetaRight: document.getElementById('quizMetaRight'),
+      quizPrompt: document.getElementById('quizPrompt'),
+      quizOptions: document.getElementById('quizOptions'),
+      quizFeedback: document.getElementById('quizFeedback'),
+      feedbackTitle: document.getElementById('feedbackTitle'),
+      feedbackDesc: document.getElementById('feedbackDesc'),
+      feedbackActions: document.getElementById('feedbackActions'),
+      hotspotTop: document.getElementById('hotspotTop'),
+      hotspotMetaLeft: document.getElementById('hotspotMetaLeft'),
+      hotspotMetaRight: document.getElementById('hotspotMetaRight'),
+      hotspotPrompt: document.getElementById('hotspotPrompt'),
+      hotspotPin: document.getElementById('hotspotPin'),
+      hotspotBottom: document.getElementById('hotspotBottom'),
+      hotspotMessage: document.getElementById('hotspotMessage'),
+      hotspotActions: document.getElementById('hotspotActions'),
+      hotspotFallbackOptions: document.getElementById('hotspotFallbackOptions'),
+      endOverlay: document.getElementById('endOverlay'),
+      endScorePct: document.getElementById('endScorePct'),
+      endTitle: document.getElementById('endTitle'),
+      endSummaryList: document.getElementById('endSummaryList'),
+      timelineTrack: document.getElementById('timelineTrack'),
+      timelineFill: document.getElementById('timelineFill'),
+      checkpointPins: document.getElementById('checkpointPins'),
+      playPauseBtn: document.getElementById('playPauseBtn'),
+      timeReadout: document.getElementById('timeReadout'),
+      soundBtn: document.getElementById('soundBtn'),
+      speedGroup: document.getElementById('speedGroup')
+    };
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    function renderChapterNav() {
+      let activeId = CHAPTERS[0].id;
+      for (const ch of CHAPTERS) {
+        if (currentTime >= ch.start) activeId = ch.id;
+      }
+      el.chapterNav.innerHTML = CHAPTERS.map(ch =>
+        `<button class="nav-link ${ch.id === activeId ? 'active' : ''}" data-start="${ch.start}" type="button">${ch.organ}</button>`
+      ).join('');
+    }
+
+    function renderPins() {
+      const safeDur = duration > 0 ? duration : 90;
+      el.checkpointPins.innerHTML = CHECKPOINTS.map((cp, i) => {
+        const ans = answers[cp.id];
+        const cls = ans?.isCorrect ? 'done' : ans ? 'wrong' : '';
+        const left = Math.min(98, Math.max(2, (cp.timestampSec / safeDur) * 100));
+        return `<button class="cp-pin ${cls}" style="left:${left}%" data-cp="${cp.id}" type="button" title="Soal ${i + 1} (${fmtTime(cp.timestampSec)})">${i + 1}</button>`;
+      }).join('');
+    }
+
+    function renderUI() {
+      const pct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+      el.timelineFill.style.width = pct + '%';
+      el.timeReadout.textContent = `${fmtTime(currentTime)} / ${fmtTime(duration)}`;
+
+      const hasError = !el.videoErrorBox.classList.contains('hidden');
+      el.startOverlay.classList.toggle('hidden', hasError || isPlaying || currentTime >= 0.5 || Boolean(activeCheckpoint) || hasEnded);
+      el.playPauseBtn.textContent = isPlaying && !activeCheckpoint ? 'Jeda' : 'Putar';
+
+      const solved = CHECKPOINTS.filter(c => answers[c.id]?.isCorrect).length;
+      el.progressText.textContent = `Soal Selesai: ${solved} dari ${CHECKPOINTS.length}`;
+
+      renderChapterNav();
+      renderPins();
+    }
+
+    function openCheckpoint(cp) {
+      isPlaying = false;
+      hasEnded = false;
+      el.video.pause();
+      currentTime = Math.min(duration || cp.timestampSec, cp.timestampSec);
+      prevTime = currentTime;
+      el.video.currentTime = currentTime;
+      activeCheckpoint = cp;
+      el.endOverlay.classList.add('hidden');
+
+      if (cp.type === 'hotspot') {
+        el.standardQuizOverlay.classList.add('hidden');
+        el.stage.classList.add('hotspot-mode');
+        el.hotspotTop.classList.remove('hidden');
+        el.hotspotBottom.classList.remove('hidden');
+        el.hotspotPin.classList.add('hidden');
+        el.hotspotFallbackOptions.classList.add('hidden');
+        el.hotspotMetaLeft.textContent = `${cp.senseName} · ${cp.typeLabel}`;
+        el.hotspotMetaRight.textContent = `Berhenti di ${fmtTime(cp.timestampSec)}`;
+        el.hotspotPrompt.textContent = cp.prompt;
+        el.hotspotMessage.textContent = 'Klik langsung benda pada gambar video di atas.';
+        el.hotspotActions.innerHTML = `<button class="btn-secondary" type="button" id="toggleHotspotTextBtn">Pilih lewat tombol teks</button>`;
+        el.hotspotFallbackOptions.innerHTML = cp.options.map(opt =>
+          `<button class="btn-secondary" type="button" data-hopt="${opt.id}">${opt.label}</button>`
+        ).join('');
+      } else {
+        el.stage.classList.remove('hotspot-mode');
+        el.hotspotTop.classList.add('hidden');
+        el.hotspotBottom.classList.add('hidden');
+        el.hotspotPin.classList.add('hidden');
+        el.standardQuizOverlay.classList.remove('hidden');
+        el.quizMetaLeft.textContent = `${cp.senseName} · ${cp.typeLabel}`;
+        el.quizMetaRight.textContent = fmtTime(cp.timestampSec);
+        el.quizPrompt.textContent = cp.prompt;
+        el.quizFeedback.classList.add('hidden');
+        el.quizOptions.innerHTML = cp.options.map((opt, idx) =>
+          `<button class="opt-btn" data-opt="${opt.id}" type="button"><span class="opt-key">${String.fromCharCode(65 + idx)}</span><span>${opt.label}</span></button>`
+        ).join('');
+      }
+
+      renderUI();
+    }
+
+    function handleAnswerResult(cp, isCorrect, selectedId) {
+      const prevAttempts = answers[cp.id]?.attempts || 0;
+      answers[cp.id] = {
+        isCorrect: isCorrect || Boolean(answers[cp.id]?.isCorrect),
+        attempts: prevAttempts + 1
+      };
+
+      if (cp.type === 'hotspot') {
+        el.hotspotMessage.innerHTML = isCorrect
+          ? `<strong style="color:#6ee7b7">Benar!</strong> ${cp.explanation}`
+          : `<strong style="color:#fcd34d">Belum tepat.</strong> Coba klik bagian objek yang tepat pada video.`;
+        el.hotspotActions.innerHTML = isCorrect
+          ? `<button class="btn-primary" type="button" id="continueQuizBtn">Lanjut Menonton</button>`
+          : `<button class="btn-secondary" type="button" id="rewindQuizBtn">Putar Ulang Bagian Ini</button>`;
+      } else {
+        const buttons = el.quizOptions.querySelectorAll('.opt-btn');
+        buttons.forEach(btn => {
+          const id = btn.dataset.opt;
+          btn.classList.remove('correct', 'wrong');
+          if (isCorrect) {
+            btn.disabled = true;
+            if (id === cp.correctId) btn.classList.add('correct');
+          } else if (id === selectedId) {
+            btn.classList.add('wrong');
+          }
+        });
+
+        el.quizFeedback.classList.remove('hidden', 'correct', 'wrong');
+        el.quizFeedback.classList.add(isCorrect ? 'correct' : 'wrong');
+        el.feedbackTitle.textContent = isCorrect ? 'Benar! Jawabanmu Tepat' : 'Belum Tepat — Yuk Coba Lagi';
+        el.feedbackDesc.textContent = isCorrect
+          ? cp.explanation
+          : 'Coba ingat kembali penjelasan pada segmen video ini, atau klik Putar Ulang Bagian Ini.';
+        el.feedbackActions.innerHTML = isCorrect
+          ? `<button class="btn-primary" type="button" id="continueQuizBtn">Lanjut Menonton</button>`
+          : `<button class="btn-secondary" type="button" id="rewindQuizBtn">Putar Ulang Bagian Ini</button>
+             <button class="btn-primary" type="button" id="continueQuizBtn">Lewati & Lanjut</button>`;
+      }
+
+      renderUI();
+    }
+
+    function closeQuizAndResume(targetSec) {
+      activeCheckpoint = null;
+      el.stage.classList.remove('hotspot-mode');
+      el.standardQuizOverlay.classList.add('hidden');
+      el.hotspotTop.classList.add('hidden');
+      el.hotspotBottom.classList.add('hidden');
+      el.hotspotPin.classList.add('hidden');
+
+      const clamped = Math.max(0, Math.min(duration || targetSec, targetSec));
+      currentTime = clamped;
+      prevTime = clamped;
+      el.video.currentTime = clamped;
+
+      if (duration === 0 || currentTime < duration) {
+        startPlayback();
+      } else {
+        showEndScreen();
+      }
+    }
+
+    function showEndScreen() {
+      isPlaying = false;
+      hasEnded = true;
+      el.video.pause();
+
+      const solved = CHECKPOINTS.filter(c => answers[c.id]?.isCorrect).length;
+      el.endScorePct.textContent = `${solved}/${CHECKPOINTS.length} (${Math.round((solved / CHECKPOINTS.length) * 100)}%)`;
+      el.endTitle.textContent = solved === CHECKPOINTS.length
+        ? 'Hebat! Semua Soal Pancaindra Benar'
+        : 'Ringkasan Belajar Kamu';
+      el.endSummaryList.innerHTML = CHECKPOINTS.map((cp, i) => {
+        const ok = Boolean(answers[cp.id]?.isCorrect);
+        return `<div class="summary-row">
+          <span>${ok ? '✔' : '•'} ${i + 1}. ${cp.senseName}</span>
+          <button class="btn-secondary" data-cp="${cp.id}" type="button">${ok ? 'Ulas' : 'Jawab'}</button>
+        </div>`;
+      }).join('');
+      el.endOverlay.classList.remove('hidden');
+      renderUI();
+    }
+
+    function startPlayback() {
+      if (activeCheckpoint) return;
+      if (hasEnded || (duration > 0 && currentTime >= duration - 0.1)) {
+        currentTime = 0;
+        prevTime = 0;
+        el.video.currentTime = 0;
+        hasEnded = false;
+        el.endOverlay.classList.add('hidden');
+      }
+      isPlaying = true;
+      el.video.playbackRate = playbackRate;
+      el.video.muted = !soundEnabled;
+      el.video.play().catch(() => {
+        isPlaying = false;
+        renderUI();
+      });
+      renderUI();
+    }
+
+    function pausePlayback() {
+      isPlaying = false;
+      el.video.pause();
+      renderUI();
+    }
+
+    function jumpTo(sec) {
+      pausePlayback();
+      hasEnded = false;
+      activeCheckpoint = null;
+      el.endOverlay.classList.add('hidden');
+      el.standardQuizOverlay.classList.add('hidden');
+      el.hotspotTop.classList.add('hidden');
+      el.hotspotBottom.classList.add('hidden');
+      el.stage.classList.remove('hotspot-mode');
+
+      const maxDur = duration > 0 ? duration : 90;
+      currentTime = Math.max(0, Math.min(maxDur, sec));
+      prevTime = currentTime;
+      el.video.currentTime = currentTime;
+      renderUI();
+    }
+
+    // Event bawaan elemen <video> MP4
+    el.video.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(el.video.duration) && el.video.duration > 0) {
+        duration = el.video.duration;
+        el.videoErrorBox.classList.add('hidden');
+        renderUI();
+      }
+    });
+
+    el.video.addEventListener('timeupdate', () => {
+      if (!isPlaying || activeCheckpoint) return;
+      prevTime = currentTime;
+      currentTime = el.video.currentTime;
+
+      const crossed = CHECKPOINTS.find(
+        cp => !answers[cp.id]?.isCorrect && prevTime < cp.timestampSec && currentTime >= cp.timestampSec
+      );
+      if (crossed) {
+        openCheckpoint(crossed);
+        return;
+      }
+      renderUI();
+    });
+
+    el.video.addEventListener('ended', showEndScreen);
+
+    el.video.addEventListener('error', () => {
+      isPlaying = false;
+      el.videoErrorBox.classList.remove('hidden');
+      renderUI();
+    });
+
+    // Jika user memilih file MP4 dari perangkat
+    el.pickMp4Input.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      el.video.src = url;
+      el.video.load();
+      el.videoErrorBox.classList.add('hidden');
+      currentTime = 0;
+      prevTime = 0;
+      hasEnded = false;
+      renderUI();
+    });
+
+    // Kontrol tombol pemutar
+    el.startOverlay.addEventListener('click', startPlayback);
+    el.playPauseBtn.addEventListener('click', () => (isPlaying ? pausePlayback() : startPlayback()));
+    document.getElementById('back5Btn').addEventListener('click', () => jumpTo(currentTime - 5));
+    document.getElementById('fwd5Btn').addEventListener('click', () => jumpTo(currentTime + 5));
+    document.getElementById('brandBtn').addEventListener('click', () => { jumpTo(0); startPlayback(); });
+    document.getElementById('restartTopBtn').addEventListener('click', () => { answers = {}; jumpTo(0); startPlayback(); });
+    document.getElementById('retryAllBtn').addEventListener('click', () => { answers = {}; jumpTo(0); startPlayback(); });
+
+    el.soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      el.video.muted = !soundEnabled;
+      el.soundBtn.textContent = soundEnabled ? 'Suara Aktif' : 'Suara Mati';
+    });
+
+    el.speedGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.speed-btn');
+      if (!btn) return;
+      playbackRate = Number(btn.dataset.rate);
+      el.video.playbackRate = playbackRate;
+      el.speedGroup.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+
+    el.chapterNav.addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-link');
+      if (!btn) return;
+      jumpTo(Number(btn.dataset.start));
+      startPlayback();
+    });
+
+    el.timelineTrack.addEventListener('click', (e) => {
+      if (duration <= 0) return;
+      const rect = el.timelineTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      jumpTo(ratio * duration);
+    });
+
+    el.checkpointPins.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cp-pin');
+      if (!btn) return;
+      const cp = CHECKPOINTS.find(c => c.id === btn.dataset.cp);
+      if (cp) openCheckpoint(cp);
+    });
+
+    el.endSummaryList.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-cp]');
+      if (!btn) return;
+      const cp = CHECKPOINTS.find(c => c.id === btn.dataset.cp);
+      if (cp) openCheckpoint(cp);
+    });
+
+    el.quizOptions.addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt-btn');
+      if (!btn || !activeCheckpoint) return;
+      const id = btn.dataset.opt;
+      handleAnswerResult(activeCheckpoint, id === activeCheckpoint.correctId, id);
+    });
+
+    el.stage.addEventListener('click', (e) => {
+      if (!activeCheckpoint || activeCheckpoint.type !== 'hotspot') return;
+      if (e.target.closest('#hotspotTop') || e.target.closest('#hotspotBottom')) return;
+      if (answers[activeCheckpoint.id]?.isCorrect) return;
+
+      const rect = el.stage.getBoundingClientRect();
+      const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+      const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+
+      const dx = xPct - activeCheckpoint.hotspot.x;
+      const dy = yPct - activeCheckpoint.hotspot.y;
+      const isCorrect = Math.sqrt(dx * dx + dy * dy) <= activeCheckpoint.hotspot.radius;
+
+      el.hotspotPin.style.left = xPct + '%';
+      el.hotspotPin.style.top = yPct + '%';
+      el.hotspotPin.classList.remove('hidden', 'correct');
+      if (isCorrect) el.hotspotPin.classList.add('correct');
+
+      handleAnswerResult(activeCheckpoint, isCorrect, null);
+    });
+
+    el.hotspotBottom.addEventListener('click', (e) => {
+      if (e.target.id === 'toggleHotspotTextBtn') {
+        el.hotspotFallbackOptions.classList.toggle('hidden');
+      } else if (e.target.dataset.hopt && activeCheckpoint) {
+        const isCorrect = e.target.dataset.hopt === activeCheckpoint.correctId;
+        handleAnswerResult(activeCheckpoint, isCorrect, e.target.dataset.hopt);
+      } else if (e.target.id === 'continueQuizBtn' && activeCheckpoint) {
+        closeQuizAndResume(Math.min(duration || activeCheckpoint.timestampSec + 1, activeCheckpoint.timestampSec + 0.5));
+      } else if (e.target.id === 'rewindQuizBtn' && activeCheckpoint) {
+        closeQuizAndResume(activeCheckpoint.rewindToSec);
+      }
+    });
+
+    el.quizFeedback.addEventListener('click', (e) => {
+      if (!activeCheckpoint) return;
+      if (e.target.id === 'continueQuizBtn') {
+        closeQuizAndResume(Math.min(duration || activeCheckpoint.timestampSec + 1, activeCheckpoint.timestampSec + 0.5));
+      } else if (e.target.id === 'rewindQuizBtn') {
+        closeQuizAndResume(activeCheckpoint.rewindToSec);
+      }
+    });
+
+    renderUI();
+  </script>
+</body>
+</html>
