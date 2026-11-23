@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pancasila — Video Interaktif Pancasila Kelas 1 SD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Pancasila — Video Interaktif Anggota Keluarga Kelas 1 SD</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -23,6 +23,7 @@
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -36,6 +37,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* ===== TOPBAR & NAVIGASI ===== */
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -47,16 +49,17 @@
     .topbar-inner {
       max-width: 1024px;
       margin: 0 auto;
-      padding: 0 16px;
-      height: 64px;
+      padding: 10px 16px;
+      min-height: 60px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .brand {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text);
@@ -70,20 +73,28 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
       overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 4px 2px;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
     }
 
     .nav-link {
       background: none;
       border: 0;
-      padding: 4px 0;
+      padding: 6px 2px;
       font-size: 14px;
       font-weight: 500;
       color: #475569;
       cursor: pointer;
       white-space: nowrap;
       border-bottom: 2px solid transparent;
+      text-transform: capitalize;
     }
 
     .nav-link:hover,
@@ -93,16 +104,22 @@
       font-weight: 600;
     }
 
+    /* ===== BUTTONS ===== */
     .btn-primary {
       background: var(--primary);
       color: #ffffff;
       border: 0;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 9px 16px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
     }
 
     .btn-primary:hover {
@@ -113,23 +130,29 @@
       background: #ffffff;
       color: #334155;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 8px 14px;
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
     }
 
     .btn-secondary:hover {
       background: #f1f5f9;
     }
 
+    /* ===== MAIN CONTENT ===== */
     main {
       max-width: 1024px;
       width: 100%;
       margin: 0 auto;
-      padding: 24px 16px 40px;
+      padding: 20px 16px 36px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -141,8 +164,8 @@
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 8px 16px;
+      margin-bottom: 14px;
     }
 
     .meta-line {
@@ -152,7 +175,7 @@
 
     h1 {
       margin: 4px 0 0;
-      font-size: clamp(22px, 3vw, 30px);
+      font-size: clamp(20px, 3.2vw, 28px);
       font-weight: 700;
       letter-spacing: -0.02em;
     }
@@ -160,16 +183,21 @@
     .progress-text {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 13px;
-      color: #475569;
+      font-weight: 600;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 5px 10px;
+      border-radius: 8px;
       margin: 0;
     }
 
+    /* ===== VIDEO STAGE ===== */
     .player-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
 
     .stage {
@@ -196,7 +224,7 @@
     .start-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(2, 6, 23, 0.4);
+      background: rgba(2, 6, 23, 0.45);
       border: 0;
       display: flex;
       flex-direction: column;
@@ -204,28 +232,30 @@
       justify-content: center;
       cursor: pointer;
       color: #ffffff;
+      padding: 16px;
     }
 
     .play-circle {
-      width: 76px;
-      height: 76px;
+      width: clamp(58px, 10vw, 76px);
+      height: clamp(58px, 10vw, 76px);
       border-radius: 999px;
       background: var(--primary);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.4);
-      font-size: 28px;
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.45);
+      font-size: clamp(22px, 4vw, 28px);
       padding-left: 4px;
     }
 
     .start-label {
-      margin-top: 14px;
+      margin-top: 12px;
       background: rgba(2, 6, 23, 0.85);
       padding: 8px 16px;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: clamp(13px, 2vw, 14px);
       font-weight: 500;
+      text-align: center;
     }
 
     .video-error-box {
@@ -238,75 +268,72 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
-      gap: 12px;
+      padding: 20px;
+      gap: 10px;
     }
 
     .video-error-box p {
       margin: 0;
       max-width: 440px;
-      font-size: 14px;
+      font-size: 13px;
       color: #cbd5e1;
       line-height: 1.5;
     }
 
+    /* ===== QUIZ OVERLAY (RESPONSIF MOBILE & TABLET) ===== */
     .quiz-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(3px);
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       overflow-y: auto;
+      z-index: 20;
     }
 
     .quiz-card {
       width: 100%;
       max-width: 580px;
+      max-height: 100%;
+      overflow-y: auto;
       background: #ffffff;
       color: var(--text);
-      border-radius: 16px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      padding: 24px;
-      box-shadow: 0 20px 40px rgba(2, 6, 23, 0.35);
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(2, 6, 23, 0.4);
+      margin: auto;
     }
 
     .quiz-meta {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .quiz-prompt {
       margin: 0;
-      font-size: clamp(17px, 2.2vw, 22px);
-      font-weight: 600;
+      font-size: clamp(15px, 2.2vw, 20px);
+      font-weight: 700;
       line-height: 1.35;
     }
 
     .options-grid {
-      margin-top: 16px;
+      margin-top: 14px;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
-    @media (max-width: 560px) {
-      .options-grid {
-        grid-template-columns: 1fr;
-      }
-      .nav-links {
-        display: none;
-      }
-    }
-
     .opt-btn {
-      min-height: 48px;
-      padding: 10px 14px;
+      min-height: 46px;
+      padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: #f8fafc;
@@ -318,6 +345,8 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
+      line-height: 1.3;
+      transition: all 0.15s ease;
     }
 
     .opt-btn:hover:not(:disabled) {
@@ -329,6 +358,7 @@
       background: var(--emerald-bg);
       border-color: var(--emerald);
       color: #064e3b;
+      font-weight: 600;
     }
 
     .opt-btn.wrong {
@@ -345,7 +375,7 @@
       border: 1px solid var(--border);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -353,11 +383,11 @@
     }
 
     .feedback-box {
-      margin-top: 16px;
-      padding: 14px;
+      margin-top: 14px;
+      padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid;
-      font-size: 14px;
+      font-size: 13px;
     }
 
     .feedback-box.correct {
@@ -374,23 +404,25 @@
 
     .feedback-title {
       margin: 0;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 14px;
     }
 
     .feedback-desc {
       margin: 4px 0 0;
-      line-height: 1.45;
+      line-height: 1.4;
       color: #334155;
     }
 
     .feedback-actions {
-      margin-top: 12px;
+      margin-top: 10px;
       display: flex;
       justify-content: flex-end;
       flex-wrap: wrap;
       gap: 8px;
     }
 
+    /* ===== HOTSPOT OVERLAY ===== */
     .hotspot-top {
       position: absolute;
       top: 0;
@@ -398,8 +430,9 @@
       right: 0;
       background: rgba(2, 6, 23, 0.9);
       color: #ffffff;
-      padding: 14px 20px;
+      padding: 10px 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 15;
     }
 
     .hotspot-bottom {
@@ -409,13 +442,14 @@
       right: 0;
       background: rgba(2, 6, 23, 0.92);
       color: #ffffff;
-      padding: 14px 20px;
+      padding: 10px 16px;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      z-index: 15;
     }
 
     .hotspot-pin {
@@ -427,6 +461,7 @@
       border: 4px solid #fbbf24;
       background: rgba(251, 191, 36, 0.25);
       pointer-events: none;
+      z-index: 14;
     }
 
     .hotspot-pin.correct {
@@ -434,15 +469,16 @@
       background: rgba(52, 211, 153, 0.28);
     }
 
+    /* ===== CONTROLS & TIMELINE ===== */
     .controls-wrap {
-      padding: 16px 20px;
+      padding: 14px 18px 16px;
       border-top: 1px solid var(--border);
       background: #ffffff;
     }
 
     .timeline-row {
       position: relative;
-      height: 28px;
+      height: 32px;
       display: flex;
       align-items: center;
     }
@@ -467,20 +503,21 @@
       position: absolute;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 999px;
       border: 2px solid var(--primary);
       background: #ffffff;
       color: var(--primary);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16);
+      z-index: 5;
     }
 
     .cp-pin.done {
@@ -515,36 +552,39 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 13px;
       color: #475569;
+      padding: 0 4px;
     }
 
     .speed-group {
       display: inline-flex;
       background: #f1f5f9;
       padding: 3px;
-      border-radius: 8px;
+      border-radius: 10px;
       gap: 2px;
     }
 
     .speed-btn {
       border: 0;
       background: transparent;
-      padding: 5px 8px;
-      border-radius: 6px;
+      padding: 6px 9px;
+      border-radius: 7px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       color: #475569;
       cursor: pointer;
+      min-height: 32px;
     }
 
     .speed-btn.active {
       background: #ffffff;
       color: var(--text);
-      font-weight: 600;
+      font-weight: 700;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
+    /* ===== SUMMARY & FOOTER ===== */
     .summary-list {
-      margin-top: 14px;
+      margin-top: 12px;
       border-top: 1px solid #f1f5f9;
     }
 
@@ -552,20 +592,87 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 10px 0;
       border-bottom: 1px solid #f1f5f9;
-      font-size: 14px;
+      font-size: 13px;
     }
 
     .hint-footer {
-      margin-top: 12px;
+      margin-top: 14px;
       text-align: center;
       font-size: 12px;
       color: var(--muted);
+      line-height: 1.5;
     }
 
     .hidden {
       display: none !important;
+    }
+
+    /* ===== RESPONSIVE MEDIA QUERIES (TABLET & SMARTPHONE) ===== */
+    @media (max-width: 768px) {
+      .topbar-inner {
+        padding: 8px 14px;
+      }
+
+      /* Navigasi bab pindah ke baris penuh agar nyaman digeser jari di tablet & HP */
+      .nav-links {
+        order: 3;
+        width: 100%;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 8px;
+        gap: 18px;
+      }
+
+      /* Di layar HP/Tablet, jika kuis muncul, panggung video diberikan tinggi minimum agar kuis tidak sempit */
+      .stage.quiz-open {
+        aspect-ratio: auto;
+        min-height: 360px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      main {
+        padding: 14px 12px 28px;
+      }
+
+      .options-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .quiz-backdrop {
+        padding: 10px;
+      }
+
+      .quiz-card {
+        padding: 16px;
+      }
+
+      .opt-btn {
+        min-height: 44px;
+        padding: 9px 12px;
+        font-size: 13.5px;
+      }
+
+      .controls-wrap {
+        padding: 12px 14px 14px;
+      }
+
+      .controls-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .ctrl-group {
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .ctrl-group:first-child #playPauseBtn {
+        flex: 1;
+      }
     }
   </style>
 </head>
@@ -573,7 +680,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <button class="brand" id="brandBtn" type="button">Pancasila</button>
-      <nav class="nav-links" id="chapterNav" aria-label="Bagian materi pancaindra"></nav>
+      <nav class="nav-links" id="chapterNav" aria-label="Bagian materi anggota keluarga"></nav>
       <button class="btn-primary" id="restartTopBtn" type="button">Ulangi Video</button>
     </div>
   </header>
@@ -589,7 +696,7 @@
 
     <div class="player-card">
       <div class="stage" id="stage">
-        <!-- GANTI src="video-pancaindra.mp4" dengan nama file MP4 Anda -->
+        <!-- GANTI src dengan nama file MP4 Anda -->
         <video
           id="myVideo"
           src="Anggota Keluarga.mp4"
@@ -599,12 +706,12 @@
 
         <!-- Pesan jika file MP4 tidak ditemukan -->
         <div class="video-error-box hidden" id="videoErrorBox">
-          <strong style="font-size:16px;">File video MP4 belum ditemukan</strong>
+          <strong style="font-size:15px;">File video MP4 belum ditemukan</strong>
           <p>
-            Letakkan file <code style="color:#7dd3fc;">video-pancaindra.mp4</code> di folder yang sama dengan file HTML ini,
+            Letakkan file <code style="color:#7dd3fc;">Anggota Keluarga.mp4</code> di folder yang sama dengan file HTML ini,
             atau pilih file video MP4 langsung dari perangkat Anda:
           </p>
-          <label class="btn-primary" style="display:inline-block;">
+          <label class="btn-primary" style="display:inline-flex;">
             Pilih File Video (.mp4)
             <input type="file" id="pickMp4Input" accept="video/mp4,video/webm,video/*" class="hidden" />
           </label>
@@ -638,7 +745,7 @@
             <span id="hotspotMetaLeft"></span>
             <span id="hotspotMetaRight"></span>
           </div>
-          <p class="quiz-prompt" style="font-size:18px;" id="hotspotPrompt"></p>
+          <p class="quiz-prompt" style="font-size:16px;" id="hotspotPrompt"></p>
         </div>
 
         <div class="hotspot-pin hidden" id="hotspotPin"></div>
@@ -705,22 +812,22 @@
   </main>
 
   <script>
-    // 1. ATUR BAB MATERI (sesuaikan detik start sesuai video MP4 Anda)
+    // 1. ATUR BAB MATERI
     const CHAPTERS = [
       { id: 'Sifat', organ: 'Sifat', start: 0 },
-      { id: 'ikal', organ: 'ikal', start: 25 },
+      { id: 'ikal', organ: 'Ikal', start: 25 },
       { id: 'Ayah', organ: 'Ayah', start: 42 },
-      { id: 'melukis', organ: 'melukis', start: 55 },
+      { id: 'melukis', organ: 'Melukis', start: 55 },
       { id: 'Mirah', organ: 'Mirah', start: 65 }
     ];
 
-    // 2. ATUR DAFTAR SOAL DI TENGAH VIDEO (sesuaikan timestampSec & rewindToSec dengan MP4 Anda)
+    // 2. ATUR DAFTAR SOAL DI TENGAH VIDEO
     const CHECKPOINTS = [
       {
         id: 'cp-1',
         timestampSec: 23,
         rewindToSec: 0,
-        senseName: 'Anggota keluarga memiliki sifat beragam',
+        senseName: 'Sifat anggota keluarga yang beragam',
         type: 'multiple-choice',
         typeLabel: 'Pilihan Ganda',
         prompt: 'Anggota keluarga memiliki sifat yang berbeda-beda. Apa yang harus dilakukan setiap anggota keluarga?',
@@ -731,13 +838,13 @@
           { id: 'Saling mengejek', label: 'Saling mengejek' }
         ],
         correctId: 'Saling menghargai',
-        explanation: 'Benar!'
+        explanation: 'Benar! Setiap anggota keluarga harus saling menghargai perbedaan sifat.'
       },
       {
         id: 'cp-2',
         timestampSec: 41.5,
         rewindToSec: 0,
-        senseName: 'anggota keluarga Mirah yang berambut ikal',
+        senseName: 'Anggota keluarga Mirah yang berambut ikal',
         type: 'multiple-choice',
         typeLabel: 'Pilihan Ganda',
         prompt: 'Siapa saja anggota keluarga Mirah yang berambut ikal?',
@@ -748,13 +855,13 @@
           { id: 'Ayah dan Ibu', label: 'Ayah dan Ibu' }
         ],
         correctId: 'Ayah dan Adik Mirah',
-        explanation: 'Benar!'
+        explanation: 'Benar! Ayah dan Adik Mirah memiliki rambut ikal.'
       },
       {
         id: 'cp-3',
         timestampSec: 51,
         rewindToSec: 0,
-        senseName: 'kegemaran Ayah Mirah?',
+        senseName: 'Kegemaran Ayah Mirah',
         type: 'multiple-choice',
         typeLabel: 'Pilihan Ganda',
         prompt: 'Apa kegemaran Ayah Mirah?',
@@ -765,30 +872,30 @@
           { id: 'Fotografi', label: 'Fotografi' }
         ],
         correctId: 'Fotografi',
-        explanation: 'Benar!'
+        explanation: 'Benar! Ayah Mirah gemar memotret atau fotografi.'
       },
       {
         id: 'cp-4',
-       timestampSec: 65,
+        timestampSec: 65,
         rewindToSec: 0,
-        senseName: 'melukis di keluarga Mirah?',
+        senseName: 'Kegemaran melukis di keluarga Mirah',
         type: 'multiple-choice',
         typeLabel: 'Pilihan Ganda',
         prompt: 'Siapa yang tekun melukis di keluarga Mirah?',
         options: [
           { id: 'Mirah', label: 'Mirah' },
-          { id: 'SIbu', label: 'Ibu' },
+          { id: 'Ibu', label: 'Ibu' },
           { id: 'Ayah', label: 'Ayah' },
           { id: 'Adik Mirah', label: 'Adik Mirah' }
         ],
         correctId: 'Mirah',
-        explanation: 'Benar!'
+        explanation: 'Benar! Mirah sangat tekun dalam melukis.'
       },
       {
         id: 'cp-5',
         timestampSec: 72,
         rewindToSec: 72,
-        senseName: 'bagaimana keluarga Mirah?',
+        senseName: 'Kerukunan keluarga Mirah',
         type: 'multiple-choice',
         typeLabel: 'Pilihan Ganda',
         prompt: 'Meskipun memiliki banyak perbedaan, bagaimana keluarga Mirah?',
@@ -799,7 +906,7 @@
           { id: 'Memiliki sifat yang sama', label: 'Memiliki sifat yang sama' }
         ],
         correctId: 'Sangat rukun dan saling menghargai',
-        explanation: 'Tepat!'
+        explanation: 'Tepat! Keluarga Mirah selalu hidup rukun dan saling menghargai.'
       }
     ];
 
@@ -872,7 +979,7 @@
       el.checkpointPins.innerHTML = CHECKPOINTS.map((cp, i) => {
         const ans = answers[cp.id];
         const cls = ans?.isCorrect ? 'done' : ans ? 'wrong' : '';
-        const left = Math.min(98, Math.max(2, (cp.timestampSec / safeDur) * 100));
+        const left = Math.min(97, Math.max(3, (cp.timestampSec / safeDur) * 100));
         return `<button class="cp-pin ${cls}" style="left:${left}%" data-cp="${cp.id}" type="button" title="Soal ${i + 1} (${fmtTime(cp.timestampSec)})">${i + 1}</button>`;
       }).join('');
     }
@@ -885,6 +992,10 @@
       const hasError = !el.videoErrorBox.classList.contains('hidden');
       el.startOverlay.classList.toggle('hidden', hasError || isPlaying || currentTime >= 0.5 || Boolean(activeCheckpoint) || hasEnded);
       el.playPauseBtn.textContent = isPlaying && !activeCheckpoint ? 'Jeda' : 'Putar';
+
+      // Menambah tinggi panggung di HP/Tablet saat kuis/rapor terbuka agar nyaman dibaca
+      const isModalOpen = Boolean(activeCheckpoint) || hasEnded;
+      el.stage.classList.toggle('quiz-open', isModalOpen);
 
       const solved = CHECKPOINTS.filter(c => answers[c.id]?.isCorrect).length;
       el.progressText.textContent = `Soal Selesai: ${solved} dari ${CHECKPOINTS.length}`;
@@ -1006,7 +1117,7 @@
       const solved = CHECKPOINTS.filter(c => answers[c.id]?.isCorrect).length;
       el.endScorePct.textContent = `${solved}/${CHECKPOINTS.length} (${Math.round((solved / CHECKPOINTS.length) * 100)}%)`;
       el.endTitle.textContent = solved === CHECKPOINTS.length
-        ? 'Hebat! Semua Soal Pancaindra Benar'
+        ? 'Hebat! Semua Soal Anggota Keluarga Benar'
         : 'Ringkasan Belajar Kamu';
       el.endSummaryList.innerHTML = CHECKPOINTS.map((cp, i) => {
         const ok = Boolean(answers[cp.id]?.isCorrect);
