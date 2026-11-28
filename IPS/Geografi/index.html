@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoLab - Kenampakan Geografis Indonesia</title>
+<style>:root{--k70:#1565c0;--ink:#1d2733;--mut:#55616f;--bg:#f2f5f7;--ac:#0e6f6a;--acl:#dff2f0;--D:#8a5a2b;--P:#1b6fb3;--B:#b45309;--ok:#1e7e34;--bad:#b3261e;--fr:2mm}
+@media(max-width:768px){:root{--fr:1.5mm}}
+@media(max-width:480px){:root{--fr:1mm}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Avenir,"Avenir Next","Nunito Sans","Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--k70);-webkit-text-size-adjust:100%;font-size:16px;line-height:1.5}
+.box{position:fixed;inset:0;border:var(--fr) solid var(--k70);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.hd{height:15mm;flex:none;background:var(--k70);color:#fff;display:flex;align-items:center;gap:2.2mm;padding:0 2.5mm}
+.hd img{height:11mm;width:11mm;flex:none;display:block}
+.ttl{flex:1;font-size:5.4mm;font-weight:700;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vo{margin-left:0;flex:none;width:10mm;height:10mm;min-width:34px;min-height:34px;padding:3px;border:1.5px solid #fff;border-radius:50%;background:transparent;cursor:pointer;box-sizing:border-box}
+.vo[aria-pressed=true]{background:#1e8e5a}
+.vo[aria-pressed=false] #vo-on{display:none}.vo[aria-pressed=true] #vo-off{display:none}
+.vo:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+@media(max-width:480px){.ttl{font-size:2.1mm}.hd{gap:1.2mm;padding:0 1.8mm}.hd img{height:9mm;width:9mm}.vo{width:7mm;height:7mm;min-width:24px;min-height:24px}}
+.ft{height:10mm;flex:none;background:var(--k70);color:#fff;display:flex;align-items:center;padding:0 2.5mm;font-size:4mm;line-height:1}
+.tabs{display:flex;gap:4px;padding:6px 10px 0;background:#fff;border-bottom:1px solid #d6dee5;flex:none;overflow-x:auto}
+.tab{border:0;background:none;font:inherit;font-weight:700;padding:8px 14px;min-height:44px;border-bottom:4px solid transparent;cursor:pointer;color:var(--mut);white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ac);border-color:var(--ac)}
+.tab:focus-visible,.btn:focus-visible,.chip:focus-visible,.opt:focus-visible,.mk:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.main{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.pane{padding:12px}
+.pane[hidden]{display:none}
+.card{background:#fff;border:1px solid #d6dee5;border-radius:14px;padding:12px 14px}
+.card h2{margin:0 0 6px;font-size:1.15rem}
+.card h3{margin:0;font-size:1.05rem}
+.card p{margin:.45em 0}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ac);background:#fff;color:var(--ac);font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--ac);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.lab{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:12px;align-items:start}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;gap:8px;min-width:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 140px;min-height:44px;border-radius:12px;border:2px solid #b9c7d2;background:#fff;font:inherit;font-weight:700;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.panowrap{position:relative;height:clamp(250px,46vh,440px);border-radius:14px;overflow:hidden;border:1px solid #b9c7d2;background:#9fd3f2}
+.pano{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;cursor:grab}
+.pano.drag{cursor:grabbing;user-select:none}
+.pano svg{display:block;height:100%}
+.cline{position:absolute;left:50%;top:0;bottom:0;width:0;border-left:2px dashed rgba(255,255,255,.85);pointer-events:none;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
+.readout{position:absolute;left:56px;bottom:12px;right:6px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.readout span{background:rgba(25,35,45,.82);color:#fff;border-radius:10px;padding:3px 9px;font-size:.82rem;font-weight:700;line-height:1.3}
+.ruler{position:absolute;left:0;top:0;bottom:0;width:52px;pointer-events:none}
+.ruler i{position:absolute;left:0;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:rgba(25,35,45,.7);white-space:nowrap;transform:translateY(-50%);border-radius:0 6px 6px 0;padding:1px 6px 1px 4px}
+.tbar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(0,0,0,.18);pointer-events:none}
+.tbar div{height:100%;width:0;background:#ffb703}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrl .rng{flex:1 1 180px;min-width:140px;height:32px;accent-color:var(--ac)}
+.ctrl label{display:inline-flex;align-items:center;gap:6px;font-weight:700;min-height:44px;font-size:.92rem}
+.ctrl select{min-height:44px;border-radius:10px;border:2px solid #b9c7d2;font:inherit;padding:0 8px;background:#fff}
+.ctrl input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
+.mapbox{position:relative;height:clamp(250px,50vh,440px);border-radius:14px;overflow:hidden;border:1px solid #b9c7d2;background:#cde8f4}
+.mapbox>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;pointer-events:none}
+.mk{position:absolute;pointer-events:auto;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;color:#fff;font:800 13px/1 inherit;font-family:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.45);padding:0}
+.mk.D{background:var(--D)}.mk.P{background:var(--P)}.mk.B{background:var(--B)}
+.mk.sm{width:22px;height:22px;margin:-11px 0 0 -11px;font-size:11px;border-width:2px}
+.mk.sel{outline:4px solid #ffd54a;z-index:5}
+.mk.dim{opacity:.25}
+.mk.seen::after{content:"\2713";position:absolute;right:-7px;top:-9px;width:15px;height:15px;border-radius:50%;background:var(--ok);color:#fff;font-size:10px;line-height:15px;text-align:center;border:1px solid #fff}
+.mk .nm{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;background:#fff;color:var(--ink);padding:1px 7px;border-radius:7px;font-size:12px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.showlab .mk .nm,.mk.sel .nm{display:block}
+.mk.tmp{pointer-events:none;width:34px;height:34px;margin:-17px 0 0 -17px;font-size:18px}
+.mk.tmp.ok{background:var(--ok)}.mk.tmp.no{background:var(--bad)}
+.regs{display:flex;flex-wrap:wrap;gap:6px}
+.regs button{min-height:40px;padding:0 12px;border-radius:999px;border:2px solid #b9c7d2;background:#fff;font:inherit;font-weight:700;font-size:.9rem;color:var(--mut);cursor:pointer}
+.regs button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.85rem;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.cd{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:#fff;font-weight:800;font-size:.8rem;flex:none}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ih{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+.ih .cd{width:34px;height:34px;font-size:1rem}
+.ct{font-size:.82rem;color:var(--mut);font-weight:700}
+.thwrap{margin:-4px -6px 8px;border-radius:10px;overflow:hidden;background:#9fd3f2;line-height:0}
+.thwrap svg{width:100%;height:auto;display:block}
+.fk{background:var(--acl);border-radius:10px;padding:8px 10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.prog{height:12px;border-radius:8px;background:#dde5ea;overflow:hidden;margin:6px 0 8px}
+.prog div{height:100%;width:0;background:var(--ac);transition:width .3s}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;border-radius:999px;border:2px solid #b9c7d2;background:#fff;font:inherit;font-size:.86rem;font-weight:700;color:var(--ink);padding:0 10px 0 6px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.chip .cd{width:22px;height:22px;font-size:.72rem}
+.chip.seen{background:var(--acl);border-color:var(--ac)}
+.chip .ck{display:none;color:var(--ok);font-weight:900}
+.chip.seen .ck{display:inline}
+.chip.sel{outline:3px solid #ffd54a}
+details.tbl{margin-top:10px}
+details.tbl summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border:1px solid #d6dee5;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eef3f6}
+.msg{font-weight:700;color:var(--ok);margin:6px 0 0}
+.doc{display:grid;gap:12px;max-width:980px;margin:0 auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.grp{border-radius:12px;padding:10px;border:2px solid}
+.grp h4{margin:0 0 6px;font-size:.95rem}
+.grp.D{border-color:var(--D);background:#f7efe6}.grp.P{border-color:var(--P);background:#e9f2fa}.grp.B{border-color:var(--B);background:#fbefe3}
+.grp ul{margin:0;padding-left:18px;font-size:.92rem}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.why div{border:1px solid #d6dee5;border-radius:12px;padding:10px;background:#fafcfd}
+.why b{display:block;margin-bottom:2px}
+.sim{display:grid;gap:8px}
+.sim input[type=range]{width:100%;height:34px;accent-color:var(--ac)}
+.simout{display:flex;flex-wrap:wrap;gap:8px}
+.simout span{background:var(--acl);border-radius:10px;padding:6px 10px;font-weight:700}
+.lvls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.lvls button{flex:1 1 200px;min-height:56px;border-radius:12px;border:2px solid #b9c7d2;background:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:left;padding:6px 12px;color:var(--ink)}
+.lvls button small{display:block;font-weight:600;color:var(--mut)}
+.lvls button[aria-pressed=true]{border-color:var(--ac);background:var(--acl)}
+.qhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:700;color:var(--mut);font-size:.9rem;margin-bottom:6px}
+.qt{font-size:1.05rem;font-weight:700;margin:6px 0 10px}
+.opts{display:grid;gap:8px}
+.opt{min-height:48px;text-align:left;border-radius:12px;border:2px solid #b9c7d2;background:#fff;font:inherit;padding:8px 12px;cursor:pointer;display:flex;gap:10px;align-items:center;color:var(--ink)}
+.opt b{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#e4ebf0;align-items:center;justify-content:center;flex:none;font-size:.85rem}
+.opt.ok{border-color:var(--ok);background:#e6f4ea}
+.opt.no{border-color:var(--bad);background:#fdeceb}
+.opt[disabled]{cursor:default}
+.fb{margin-top:10px;border-radius:12px;padding:10px 12px;background:#eef3f6}
+.fb.ok{background:#e6f4ea}.fb.no{background:#fdeceb}
+.fb strong{display:block}
+.res{text-align:center;padding:10px}
+.res .big{font-size:2.2rem;font-weight:800;color:var(--ac)}
+.stars{font-size:1.8rem;letter-spacing:4px;color:#e0a100}
+.qthumb{border-radius:10px;overflow:hidden;line-height:0;background:#9fd3f2;margin-bottom:8px;max-width:520px}
+.qthumb svg{width:100%;height:auto}
+@keyframes drift{from{transform:translateX(-45px)}to{transform:translateX(45px)}}
+@keyframes rise{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.8}100%{transform:translate(34px,-120px) scale(2.4);opacity:0}}
+@keyframes wv{from{transform:translateX(0)}to{transform:translateX(-80px)}}
+@keyframes flow{to{stroke-dashoffset:-40}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes pulse{0%{transform:scale(1);opacity:.65}100%{transform:scale(2.1);opacity:0}}
+@keyframes glow{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes swim{from{transform:translateX(0)}to{transform:translateX(90px)}}
+.cloud{animation:drift 30s ease-in-out infinite alternate}
+.cloud.b{animation-duration:42s;animation-direction:alternate-reverse}
+.sm1{animation:rise 6s linear infinite;transform-box:fill-box;transform-origin:center}
+.wv{animation:wv 6s linear infinite}
+.wv.b{animation-duration:9s;animation-direction:reverse}
+.flow{stroke-dasharray:7 13;animation:flow 1.5s linear infinite}
+.ship{animation:bob 4.5s ease-in-out infinite}
+.glow{animation:glow 1.6s ease-in-out infinite}
+.fish{animation:swim 7s ease-in-out infinite alternate}
+.pr{animation:pulse 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.pin{cursor:pointer;outline:none}
+.pin .core{stroke:#fff;stroke-width:3}
+.pin.sel .core{stroke:#ffd54a;stroke-width:5}
+.pin .ck{display:none}
+.pin.seen .ck{display:block}
+.pin.dim{opacity:.25}
+.pin:focus-visible .core{stroke:#ffb703;stroke-width:5}
+.nolab .lb{display:none}
+@media(prefers-reduced-motion:reduce){.cloud,.sm1,.wv,.flow,.ship,.glow,.fish,.pr{animation:none!important}}
+@media(max-width:700px){.mapbox{height:clamp(250px,92vw,380px)}}
+.onlym{display:none}
+@media(max-width:900px){.onlym{display:inline-flex}}
+
+.nv{color:#fff;font:700 5mm/1 Avenir,"Avenir Next","Segoe UI",Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:0 0 .6mm}
+.nv:disabled{opacity:.35;cursor:default}
+.hd{gap:1.6mm}
+
+#info{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0;white-space:nowrap}
+
+@keyframes wvk{0%,100%{transform:translateX(-3px);opacity:.25}50%{transform:translateX(3px);opacity:.95}}
+.wv{animation:wvk 4s ease-in-out infinite}
+@keyframes clk{from{transform:translateX(-90px)}to{transform:translateX(1030px)}}
+.cl{animation:clk 50s linear infinite}
+@keyframes vsk{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.85}100%{transform:translate(5px,-18px) scale(2.1);opacity:0}}
+.vs{animation:vsk 3.3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ndk{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.nd{animation:ndk 5s ease-in-out infinite}
+@keyframes cgk{0%,100%{opacity:.35}50%{opacity:.8}}
+.cg{animation:cgk 4.5s ease-in-out infinite}
+@keyframes mkp{0%{box-shadow:0 0 0 0 rgba(255,213,74,.9)}80%,100%{box-shadow:0 0 0 12px rgba(255,213,74,0)}}
+.mk:not(.seen):not(.tmp):not(.dim){animation:mkp 2.2s ease-out infinite}
+@keyframes mkb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.mk.sel{animation:mkb 1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.wv,.cl,.vs,.nd,.cg,.mk,.mk.sel{animation:none!important}}
+
+.bye{position:absolute;left:0;right:0;top:15mm;bottom:10mm;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.bye[hidden]{display:none}
+.bye h2{margin:0 0 6px;font-size:1.6rem}.bye p{margin:0 0 16px;color:var(--mut)}
+#xbtn:hover{background:#c62828}
+
+.xhv{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed rgba(255,214,74,.95);filter:drop-shadow(0 0 1px rgba(0,0,0,.7));pointer-events:none}
+.xhh{position:absolute;left:0;right:0;height:0;border-top:2px dashed rgba(255,214,74,.95);filter:drop-shadow(0 0 1px rgba(0,0,0,.7));pointer-events:none}
+.xhd{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid #ffd54a;box-shadow:0 0 0 2px rgba(0,0,0,.35);pointer-events:none;animation:xdp 1.6s ease-out infinite}
+@keyframes xdp{0%{box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 0 0 rgba(255,213,74,.8)}100%{box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 0 14px rgba(255,213,74,0)}}
+.mro{left:8px}
+@media (prefers-reduced-motion:reduce){.xhd{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;left:-9999px" aria-hidden="true" focusable="false"><defs id="defs"></defs></svg>
+<div class="box">
+<header class="hd"><img alt="Logo" src="data:image/webp;base64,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"><div class="ttl">GeoLab: Kenampakan Geografis Indonesia</div><button id="hm" class="vo nv" type="button" aria-label="Beranda: kembali ke menu awal" title="Beranda"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.5V20h4.5v-5.5h3V20H18v-9.5" fill="#fff"/></svg></button><button id="nb" class="vo nv" type="button" aria-label="Halaman sebelumnya" title="Halaman sebelumnya">&lt;</button><button id="nf" class="vo nv" type="button" aria-label="Halaman berikutnya" title="Halaman berikutnya">&gt;</button><button id="vo" class="vo" type="button" aria-pressed="false" aria-label="Suara navigasi: mati" title="Suara narator Pak Guru"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><g id="vo-on" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></g><path id="vo-off" d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button><button id="xbtn" class="vo nv" type="button" aria-label="Tutup" title="Tutup"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button></header>
+<main class="main">
+
+<section class="pane" id="p-lab">
+<div class="lab">
+<div class="stage">
+<div class="seg" role="group" aria-label="Pilih tampilan">
+<button id="m-pano" aria-pressed="true">Penampang lanskap</button>
+<button id="m-map" aria-pressed="false">Peta Nusantara</button>
+</div>
+
+<div id="v-pano">
+<div class="panowrap" id="panowrap">
+<div class="pano" id="pano"><svg id="psvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Penampang lanskap Indonesia dari pegunungan sampai laut"><use href="#world"/><g id="pins"></g></svg></div>
+<div class="ruler" id="ruler"></div>
+<div class="cline"></div>
+<div class="readout" id="readout"></div>
+<div class="tbar"><div id="tprog"></div></div>
+</div>
+</div>
+
+<div id="v-map" hidden>
+<div class="regs" id="regs" role="group" aria-label="Fokus wilayah"></div>
+<div class="mapbox" id="mapbox1"><svg viewBox="0 0 940 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Peta skematis kepulauan Indonesia"><use href="#mapart"/></svg><div class="ov"></div><div class="readout mro" id="mreadout"></div><div class="tbar"><div id="mtprog"></div></div></div>
+</div>
+<div class="ctrl" style="margin-top:8px">
+<button class="btn pri" id="bplay">&#9654; Putar tur</button>
+<button class="btn" id="breplay">&#8635; Ulangi</button>
+<input class="rng" id="seek" type="range" min="0" max="1000" value="0" aria-label="Geser posisi jelajah">
+<label><input type="checkbox" id="clab" checked> Label</label>
+<select id="cfil" aria-label="Tampilkan kelompok"><option value="all">Semua</option><option value="alam">Kenampakan alam</option><option value="buatan">Kenampakan buatan</option></select>
+</div>
+<div class="legend" style="margin-top:6px"><span><i class="cd" style="background:var(--D)">D</i> Alam: bentang darat</span><span><i class="cd" style="background:var(--P)">P</i> Alam: bentang perairan</span><span><i class="cd" style="background:var(--B)">B</i> Buatan</span></div>
+<p style="margin:6px 0 0;color:var(--mut);font-size:.88rem" id="hint"></p>
+</div>
+
+<aside class="side">
+<div class="card" id="info"></div>
+<div class="card" id="jur"></div>
+</aside>
+</div>
+</section>
+
+
+
+</main>
+<footer class="ft"><span>&copy; 2026</span></footer>
+</div>
+
+<script>var CATS={D:{n:"Alam (bentang darat)",c:"#8a5a2b"},P:{n:"Alam (bentang perairan)",c:"#1b6fb3"},B:{n:"Buatan",c:"#b45309"}};
+var F=[
+{id:"pegunungan",n:"Pegunungan",j:"D",x:170,o:46,ld:0,lon:137.2,lat:-4.1,reg:"mp",lok:"Pegunungan Jayawijaya, Papua",
+c:"Deretan gunung yang memanjang dengan lereng curam dan puncak tinggi, umumnya lebih dari 500 m dpl. Udaranya dingin, bahkan sangat dingin di puncak.",
+e:"Pegunungan Jayawijaya (Papua), Bukit Barisan (Sumatra).",
+m:"Menyimpan air hujan sebagai sumber sungai, hutannya menjaga tanah, lerengnya cocok untuk kopi dan sayuran, dan menjadi tujuan pendakian.",
+f:"Puncak Jaya (sekitar 4.884 m dpl) di Papua adalah puncak tertinggi di Indonesia dan masih memiliki sedikit es."},
+{id:"lembah",n:"Lembah",j:"D",x:478,o:78,ld:0,lon:138.95,lat:-4.0,reg:"mp",lok:"Lembah Baliem, Papua",
+c:"Daerah rendah memanjang di antara dua pegunungan atau perbukitan. Bentuknya sering seperti huruf V atau U, dan biasanya dialiri sungai.",
+e:"Lembah Baliem (Papua), Lembah Anai dan Lembah Harau (Sumatra Barat).",
+m:"Tanahnya subur karena endapan sungai, cocok untuk pertanian dan permukiman, serta menjadi jalur aliran air.",
+f:"Lembah Baliem di Pegunungan Jayawijaya dihuni suku Dani yang bertani ubi jalar."},
+{id:"gunungapi",n:"Gunung api",j:"D",x:600,o:58,ld:1,lon:110.44,lat:-7.54,reg:"jawa",lok:"Gunung Merapi, Jawa Tengah - DIY",
+c:"Gunung berbentuk kerucut dengan kawah di puncak. Magma dari dalam bumi dapat keluar sebagai lava, abu, dan gas.",
+e:"Gunung Merapi (Jawa Tengah - DIY), Bromo dan Semeru (Jawa Timur), Krakatau (Selat Sunda).",
+m:"Abu vulkanik membuat tanah di sekitarnya subur. Ada juga panas bumi (geotermal), mata air, dan wisata. Namun letusannya berisiko bagi penduduk.",
+f:"Indonesia memiliki lebih dari 120 gunung api aktif, karena berada di jalur Cincin Api Pasifik."},
+{id:"dataran_tinggi",n:"Dataran tinggi",j:"D",x:770,o:70,ld:0,lon:109.92,lat:-7.2,reg:"jawa",lok:"Dataran Tinggi Dieng, Jawa Tengah",
+c:"Daerah yang relatif datar atau bergelombang di tempat yang tinggi dan dikelilingi lereng. Udaranya lebih sejuk daripada dataran rendah.",
+e:"Dataran Tinggi Dieng (Jawa Tengah), Dataran Tinggi Gayo (Aceh).",
+m:"Cocok untuk kebun teh, kopi, kentang, dan kubis. Udaranya yang sejuk menarik untuk wisata.",
+f:"Setiap naik 100 m, suhu udara turun sekitar 0,6 \u00b0C."},
+{id:"danau",n:"Danau",j:"P",x:915,o:96,ld:1,lon:98.85,lat:2.65,reg:"sum",lok:"Danau Toba, Sumatra Utara",
+c:"Genangan air tawar yang luas dan dikelilingi daratan. Terbentuk dari kawah atau kaldera gunung api, cekungan akibat pergerakan kerak bumi, atau bendungan alami.",
+e:"Danau Toba (Sumatra Utara), Danau Poso (Sulawesi Tengah), Danau Sentani (Papua).",
+m:"Sumber air, perikanan, pembangkit listrik, dan wisata.",
+f:"Danau Toba terbentuk dari letusan super gunung api sekitar 74.000 tahun lalu dan merupakan danau vulkanik terbesar di dunia."},
+{id:"teh",n:"Perkebunan teh",j:"B",x:1050,o:70,ld:0,lon:107.57,lat:-7.18,reg:"jawa",lok:"Pangalengan, Jawa Barat",
+c:"Kenampakan buatan: lahan di lereng sejuk yang ditanami teh secara teratur dalam barisan oleh manusia.",
+e:"Perkebunan teh di kawasan Puncak (Bogor), Pangalengan (Bandung), dan Kemuning (Karanganyar).",
+m:"Menghasilkan teh untuk dikonsumsi dan diekspor, membuka lapangan kerja, dan menjadi tempat wisata kebun.",
+f:"Jawa Barat adalah salah satu sentra teh terbesar di Indonesia."},
+{id:"terasering",n:"Sawah terasering",j:"B",x:1148,o:58,ld:1,lon:116.55,lat:-8.38,reg:"bnt",lok:"Sembalun, Lombok",
+c:"Kenampakan buatan: lahan miring yang dibentuk berundak seperti tangga agar dapat ditanami padi dan tanah tidak mudah longsor.",
+e:"Sawah terasering Sembalun (Lombok), Tegalalang dan Jatiluwih (Bali).",
+m:"Menahan air hujan, mencegah erosi dan longsor, memungkinkan bertani di lereng, sekaligus menjadi objek wisata.",
+f:"Sistem subak di Bali, yaitu pengaturan air sawah secara bersama, diakui UNESCO sebagai warisan budaya dunia."},
+{id:"waduk",n:"Waduk",j:"B",x:1290,o:88,ld:0,lon:107.4,lat:-6.52,reg:"jawa",lok:"Waduk Jatiluhur, Jawa Barat",
+c:"Kenampakan buatan: danau yang dibuat dengan membendung sungai menggunakan bendungan.",
+e:"Waduk Jatiluhur (Jawa Barat), Waduk Gajah Mungkur (Jawa Tengah), Waduk Karangkates (Jawa Timur).",
+m:"Untuk irigasi sawah, air baku, pembangkit listrik tenaga air (PLTA), pengendali banjir, dan perikanan.",
+f:"Waduk Jatiluhur di Sungai Citarum adalah waduk serbaguna pertama di Indonesia."},
+{id:"perbukitan",n:"Perbukitan",j:"D",x:1560,o:64,ld:0,lon:110.65,lat:-7.93,reg:"jawa",lok:"Perbukitan Gunung Kidul, DIY",
+c:"Bagian permukaan bumi yang menonjol tetapi lebih rendah dari gunung, umumnya kurang dari 500 m dpl, dengan lereng yang lebih landai.",
+e:"Perbukitan Gunung Kidul atau Gunungsewu (DIY). Banyak ditemukan di Jawa dan Sumatra.",
+m:"Cocok untuk ladang, kebun, dan peternakan. Lereng landainya sering dipakai untuk permukiman.",
+f:"Bukit dan gunung dibedakan dari ketinggiannya: bukit di bawah 500 m dpl, gunung di atas 500 m dpl."},
+{id:"dataran_rendah",n:"Dataran rendah",j:"D",x:1690,o:84,ld:1,lon:103.2,lat:-1.0,reg:"sum",lok:"Dataran rendah pantai timur Sumatra",
+c:"Daerah datar atau landai dengan ketinggian kurang dari 200 m dpl. Tanahnya sering subur karena endapan sungai.",
+e:"Dataran rendah pantai timur Sumatra, Pantai Utara (Pantura) Jawa, dan dataran rendah Kalimantan.",
+m:"Menjadi pusat pertanian padi, permukiman padat, kota, industri, dan jalan raya.",
+f:"Lebih dari separuh penduduk Indonesia tinggal di Pulau Jawa, yang banyak memiliki dataran rendah."},
+{id:"sungai",n:"Sungai",j:"P",x:1820,o:72,ld:0,lon:111.4,lat:0.0,reg:"kal",lok:"Sungai Kapuas, Kalimantan Barat",
+c:"Aliran air tawar alami dari hulu (tinggi) ke hilir dan muara (laut). Alirannya cepat di hulu, lambat dan berkelok di hilir.",
+e:"Sungai Kapuas (Kalimantan Barat), Sungai Mahakam (Kalimantan Timur), Bengawan Solo (Jawa).",
+m:"Sumber air bersih dan irigasi, jalur transportasi (terutama di Kalimantan), perikanan, dan pembangkit listrik.",
+f:"Sungai Kapuas (sekitar 1.143 km) adalah sungai terpanjang di Indonesia."},
+{id:"kota",n:"Kota",j:"B",x:1965,o:150,ld:1,lon:106.85,lat:-6.2,reg:"jawa",lok:"Jakarta, Pulau Jawa",
+c:"Kenampakan buatan berupa kumpulan bangunan, jalan, dan fasilitas umum tempat banyak orang tinggal dan bekerja.",
+e:"Jakarta, Surabaya, Medan, Makassar.",
+m:"Menjadi pusat pemerintahan, perdagangan, industri, pendidikan, dan jasa.",
+f:"Kota besar umumnya berkembang di dataran rendah dekat sungai atau pantai karena tanahnya datar dan mudah dijangkau."},
+{id:"delta",n:"Delta dan muara",j:"D",x:2095,o:74,ld:0,lon:117.2,lat:-0.6,reg:"kal",lok:"Delta Mahakam, Kalimantan Timur",
+c:"Daerah di ujung sungai tempat air bertemu laut. Lumpur dan pasir yang dibawa sungai mengendap membentuk daratan baru, sering ditumbuhi hutan bakau.",
+e:"Delta Mahakam (Kalimantan Timur), Delta Cimanuk (Jawa Barat).",
+m:"Tempat tambak udang dan ikan, hutan bakau pelindung pantai, dan lahan subur. Namun rawan abrasi dan banjir rob.",
+f:"Akar bakau menahan ombak dan menjadi tempat berkembang biak ikan dan udang."},
+{id:"pelabuhan",n:"Pelabuhan",j:"B",x:2235,o:96,ld:1,lon:119.4,lat:-5.1,reg:"sul",lok:"Pelabuhan Makassar, Sulawesi Selatan",
+c:"Kenampakan buatan di pantai atau muara tempat kapal bersandar untuk menaikkan dan menurunkan penumpang dan barang.",
+e:"Tanjung Priok (Jakarta), Tanjung Perak (Surabaya), Makassar (Sulawesi Selatan).",
+m:"Menjadi pintu perdagangan antarpulau dan antarnegara, pusat nelayan, dan penghubung wilayah kepulauan.",
+f:"Pelabuhan dibangun di tempat yang berombak tenang dan berair dalam agar kapal besar aman bersandar."},
+{id:"selat",n:"Selat",j:"P",x:2440,o:128,ld:0,lon:105.7,lat:-6.1,reg:"sum",lok:"Selat Sunda, antara Sumatra dan Jawa",
+c:"Perairan sempit yang menghubungkan dua laut atau samudra dan memisahkan dua daratan.",
+e:"Selat Sunda (Sumatra - Jawa), Selat Malaka (Sumatra - Semenanjung Malaya), Selat Bali, Selat Makassar.",
+m:"Menjadi jalur pelayaran dan perdagangan serta tempat menangkap ikan. Selat Malaka termasuk jalur laut tersibuk di dunia.",
+f:"Gunung Krakatau berada di Selat Sunda."},
+{id:"pantai",n:"Pantai",j:"D",x:2548,o:70,ld:1,lon:115.17,lat:-8.72,reg:"bnt",lok:"Pantai Kuta, Bali",
+c:"Daerah pertemuan darat dan laut berupa hamparan pasir, kerikil, atau lumpur. Dibentuk oleh gelombang dan arus laut.",
+e:"Pantai Kuta (Bali), Pantai Parangtritis (DIY), Pantai Losari (Makassar).",
+m:"Menjadi tempat wisata bahari, tempat nelayan mendarat, budidaya rumput laut, dan tambak garam.",
+f:"Garis pantai Indonesia sekitar 81.000 km, salah satu yang terpanjang di dunia."},
+{id:"pulau",n:"Pulau",j:"D",x:2630,o:90,ld:0,lon:118.0,lat:-8.65,reg:"bnt",lok:"Pulau Sumbawa, Nusa Tenggara Barat",
+c:"Daratan yang dikelilingi air di semua sisinya dan tidak tenggelam saat air laut pasang.",
+e:"Pulau Sumbawa, Pulau Bali, Pulau Belitung.",
+m:"Menjadi tempat tinggal, wisata bahari, perikanan, dan kebun kelapa.",
+f:"Indonesia disebut negara kepulauan karena memiliki lebih dari 17.000 pulau."},
+{id:"laut",n:"Laut",j:"P",x:2930,o:110,ld:0,lon:112.5,lat:-5.2,reg:"kal",lok:"Laut Jawa",
+c:"Kumpulan air asin yang luas. Dekat pantai lautnya dangkal, makin ke tengah makin dalam.",
+e:"Laut Jawa, Laut Banda, Laut Natuna.",
+m:"Sumber ikan dan garam, jalur pelayaran antarpulau, dan lokasi tambang minyak lepas pantai.",
+f:"Lebih dari separuh wilayah Indonesia berupa lautan."},
+{id:"teluk",n:"Teluk",j:"P",x:null,lon:135.2,lat:-2.7,reg:"mp",lok:"Teluk Cenderawasih, Papua",
+c:"Bagian laut yang menjorok ke daratan. Sering terlindung dari ombak besar.",
+e:"Teluk Cenderawasih (Papua), Teluk Jakarta, Teluk Bone (Sulawesi), Teluk Tomini.",
+m:"Menjadi pelabuhan alami, tempat perikanan, dan wisata bahari.",
+f:"Di Teluk Cenderawasih hidup hiu paus yang sering mendekati bagan nelayan."},
+{id:"tanjung",n:"Tanjung",j:"D",x:null,lon:118.95,lat:1.0,reg:"kal",lok:"Tanjung Mangkalihat, Kalimantan Timur",
+c:"Daratan yang menjorok ke laut.",
+e:"Tanjung Mangkalihat (Kalimantan Timur), Tanjung Datu (Kalimantan Barat), Tanjung Puting (Kalimantan Tengah).",
+m:"Tempat strategis untuk mercusuar dan pemantauan kapal, serta kawasan wisata.",
+f:"Mercusuar sering dibangun di tanjung untuk memberi tanda bagi kapal."}
+];
+var FM={};F.forEach(function(f){FM[f.id]=f;});
+var REG={all:{n:"Seluruh Indonesia",v:[0,0,940,360]},sum:{n:"Sumatra",v:[-10,0,260,260]},jawa:{n:"Jawa",v:[190,235,215,85]},bnt:{n:"Bali - Nusa Tenggara",v:[330,255,330,85]},kal:{n:"Kalimantan",v:[255,-20,260,250]},sul:{n:"Sulawesi",v:[455,70,180,200]},mp:{n:"Maluku - Papua",v:[610,60,330,270]}};
+var ISL=[
+["Sumatra",[[95.35,5.58],[95.9,5.55],[96.5,5.25],[97.2,5.2],[97.7,4.95],[98.2,4.3],[98.7,3.9],[99.3,3.3],[99.9,2.95],[100.4,2.35],[100.9,2.0],[101.4,1.75],[101.8,1.7],[102.2,1.4],[102.9,0.9],[103.4,0.4],[103.8,0.1],[104.2,-0.8],[104.2,-1.1],[103.9,-1.45],[104.3,-2.2],[104.7,-2.5],[105.1,-2.7],[105.6,-3.1],[106.0,-3.6],[105.8,-4.3],[105.9,-5.0],[105.85,-5.75],[105.7,-5.9],[105.3,-5.75],[105.2,-5.45],[104.85,-5.7],[104.6,-5.85],[104.1,-5.55],[103.5,-4.95],[102.9,-4.4],[102.4,-3.9],[101.9,-3.4],[101.4,-2.8],[101.0,-2.2],[100.7,-1.5],[100.35,-0.95],[100.2,-0.4],[99.6,0.4],[99.1,0.7],[98.8,1.5],[98.4,2.0],[97.9,2.5],[97.4,3.2],[96.7,3.8],[96.1,4.3],[95.5,5.0]]],
+["Jawa",[[105.2,-6.8],[105.55,-6.4],[105.9,-5.95],[106.3,-5.95],[106.8,-6.1],[107.4,-5.95],[108.0,-6.3],[108.5,-6.7],[109.0,-6.85],[109.7,-6.9],[110.4,-6.95],[110.9,-6.45],[111.5,-6.7],[112.2,-6.9],[112.7,-7.2],[113.0,-7.65],[113.5,-7.7],[114.2,-7.75],[114.4,-8.2],[114.4,-8.75],[113.6,-8.5],[113.0,-8.35],[112.0,-8.3],[111.2,-8.3],[110.6,-8.1],[110.0,-8.0],[109.4,-7.8],[108.8,-7.75],[108.4,-7.75],[107.6,-7.75],[107.0,-7.5],[106.5,-7.0],[105.9,-6.95],[105.5,-6.95]]],
+["Kalimantan",[[109.65,2.08],[110.3,1.75],[111.0,2.4],[111.9,2.8],[112.9,3.2],[113.8,4.0],[114.4,4.6],[115.0,5.0],[115.4,5.4],[115.9,5.95],[116.2,6.4],[116.7,6.9],[117.2,7.0],[117.5,6.6],[117.9,6.2],[118.1,5.9],[118.6,5.8],[118.9,5.3],[118.6,4.6],[118.0,4.3],[117.7,3.6],[117.8,3.0],[117.4,2.8],[118.0,2.3],[118.4,1.9],[118.95,1.0],[118.4,0.7],[117.9,0.5],[117.5,0.2],[117.4,-0.3],[117.2,-0.6],[116.9,-1.2],[116.6,-1.7],[116.2,-2.1],[116.2,-3.0],[116.0,-3.7],[116.0,-4.1],[115.2,-4.0],[114.5,-3.6],[113.6,-3.4],[113.0,-3.3],[112.0,-3.3],[111.2,-3.0],[110.3,-2.9],[110.0,-2.0],[109.9,-1.5],[109.2,-0.8],[109.3,-0.05],[109.0,0.2],[108.98,0.9],[109.3,1.35]]],
+["Sulawesi",[[125.2,1.65],[124.6,0.8],[123.6,0.5],[122.6,0.5],[121.7,0.45],[121.0,0.45],[120.4,0.3],[120.1,-0.3],[120.2,-0.8],[120.7,-1.35],[121.4,-1.0],[122.2,-0.55],[122.9,-0.8],[123.3,-1.2],[122.9,-1.6],[122.3,-1.75],[121.8,-1.9],[121.5,-2.4],[121.8,-2.9],[122.3,-3.1],[122.9,-3.7],[123.0,-4.4],[122.7,-5.0],[122.3,-5.3],[121.9,-4.9],[121.6,-4.3],[121.5,-3.5],[121.1,-2.8],[120.6,-2.7],[120.2,-3.0],[120.3,-3.8],[120.4,-4.6],[120.4,-5.3],[120.5,-5.6],[120.1,-5.7],[119.6,-5.5],[119.4,-5.15],[119.5,-4.4],[119.4,-3.8],[118.9,-3.2],[118.8,-2.6],[119.2,-1.8],[119.6,-1.0],[119.75,-0.3],[119.85,0.5],[120.4,1.0],[121.2,1.2],[122.2,1.0],[123.1,1.1],[124.0,1.5],[124.7,1.75]]],
+["Papua",[[131.25,-0.85],[131.9,-0.6],[132.6,-0.35],[133.4,-0.7],[134.1,-0.85],[134.4,-1.4],[134.6,-2.0],[134.35,-2.7],[134.9,-3.2],[135.5,-3.4],[136.1,-2.9],[136.3,-2.3],[136.9,-2.1],[137.6,-1.6],[138.4,-1.7],[139.2,-2.2],[140.1,-2.4],[140.9,-2.6],[141.0,-9.1],[140.4,-8.5],[139.5,-8.1],[138.6,-8.3],[137.9,-7.6],[138.3,-6.5],[138.0,-5.6],[137.2,-4.9],[136.2,-4.5],[135.1,-4.2],[134.2,-3.9],[133.5,-3.6],[133.0,-3.9],[132.7,-3.2],[133.3,-2.6],[133.5,-2.1],[132.8,-2.3],[132.3,-2.8],[132.0,-2.5],[132.3,-1.9],[131.6,-1.3]]],
+["Halmahera",[[127.8,2.2],[128.3,1.7],[128.0,1.0],[128.6,0.7],[128.4,-0.1],[128.0,-0.7],[127.6,0.0],[127.9,0.6],[127.4,1.0],[127.6,1.6]]],
+["Seram",[[128.0,-3.0],[129.5,-2.9],[130.8,-3.3],[129.5,-3.6],[128.2,-3.5]]],
+["Buru",[[126.5,-3.2],[127.3,-3.3],[127.1,-3.9],[126.5,-3.6]]],
+["Bangka",[[105.2,-1.6],[106.7,-2.0],[106.2,-3.0],[105.5,-2.5]]],
+["Belitung",[[107.5,-2.6],[108.3,-2.8],[107.8,-3.3]]],
+["Bali",[[114.5,-8.2],[115.7,-8.3],[115.5,-8.8],[114.9,-8.8],[114.5,-8.6]]],
+["Lombok",[[116.1,-8.3],[116.7,-8.4],[116.6,-8.9],[116.0,-8.9],[115.9,-8.5]]],
+["Sumbawa",[[116.8,-8.5],[117.8,-8.3],[118.8,-8.2],[119.1,-8.6],[118.2,-8.9],[117.0,-9.0]]],
+["Flores",[[119.9,-8.5],[121.5,-8.3],[123.0,-8.2],[123.5,-8.5],[122.0,-8.9],[120.5,-8.8]]],
+["Sumba",[[119.1,-9.6],[120.0,-9.4],[120.9,-9.9],[120.0,-10.3],[119.3,-10.1]]],
+["Timor",[[123.5,-10.2],[124.5,-9.5],[125.6,-8.5],[127.2,-8.4],[126.0,-9.3],[124.5,-10.4]]],
+["Madura",[[112.7,-6.95],[113.4,-7.05],[113.9,-6.95],[113.5,-7.2],[112.8,-7.15]]],
+["Nias",[[97.4,1.5],[97.9,1.1],[97.6,0.55],[97.3,0.9]]],
+["Simeulue",[[95.8,2.95],[96.3,2.6],[95.9,2.4],[95.7,2.7]]],
+["Siberut",[[98.7,-0.9],[99.3,-1.5],[98.9,-1.75],[98.6,-1.3]]],
+["Pagai",[[100.2,-2.2],[100.5,-2.8],[100.3,-3.05],[100.1,-2.6]]],
+["Enggano",[[102.2,-5.3],[102.45,-5.4],[102.3,-5.5]]],
+["Bintan",[[104.4,1.1],[104.7,1.1],[104.55,0.85]]],
+["Lingga",[[104.3,-0.1],[104.7,-0.4],[104.4,-0.9]]],
+["Natuna",[[108.0,4.0],[108.4,3.85],[108.2,3.5]]],
+["Anambas",[[106.2,3.1],[106.4,3.35],[106.5,3.0]]],
+["Kangean",[[115.2,-6.95],[115.75,-7.0],[115.4,-7.1]]],
+["Alor",[[124.4,-8.25],[125.0,-8.25],[124.7,-8.45]]],
+["Wetar",[[126.1,-7.65],[126.95,-7.7],[126.3,-7.95]]],
+["Tanimbar",[[131.0,-7.2],[131.6,-7.8],[131.4,-8.3],[131.0,-7.9]]],
+["Kei",[[132.6,-5.2],[133.1,-5.8],[132.8,-6.0]]],
+["Aru",[[134.1,-5.5],[134.6,-6.2],[134.4,-7.0],[134.0,-6.3]]],
+["Obi",[[127.5,-1.3],[128.5,-1.4],[128.0,-1.7]]],
+["Taliabu",[[124.4,-1.7],[125.2,-1.8],[124.9,-2.2],[124.3,-2.2]]],
+["Buton",[[122.7,-4.6],[123.1,-5.1],[122.8,-5.55],[122.6,-5.0]]],
+["Muna",[[122.4,-4.8],[122.75,-5.0],[122.4,-5.3]]],
+["Sangihe",[[125.4,3.7],[125.65,3.45],[125.45,3.3]]],
+["Talaud",[[126.8,4.05],[127.0,3.8],[126.85,3.65]]],
+["Morotai",[[128.3,2.45],[128.65,2.55],[128.5,2.05]]],
+["Biak",[[135.8,-0.75],[136.5,-0.95],[136.1,-1.15]]],
+["Yapen",[[136.0,-1.7],[136.9,-1.8],[136.3,-1.95]]],
+["Waigeo",[[130.5,-0.2],[131.15,-0.2],[130.9,-0.65]]],
+["Misool",[[129.8,-1.8],[130.5,-1.9],[130.1,-2.1]]],
+["Salawati",[[130.7,-1.0],[131.1,-1.1],[130.8,-1.35]]]
+];
+var NEIGH=[
+["Semenanjung",[[100.3,6.45],[100.4,5.4],[100.6,4.3],[101.1,3.1],[101.8,2.6],[102.4,2.1],[103.3,1.45],[103.8,1.3],[104.2,1.6],[103.6,2.6],[103.4,3.8],[103.2,5.0],[102.3,6.1],[101.6,6.8],[101.7,8.0],[101.6,9.0],[101.5,10],[100.5,10],[99.5,10],[99.5,8.5],[99.6,7.2]]],
+["Mindanao",[[122.0,7.5],[122.8,7.0],[123.6,7.3],[124.0,6.9],[124.3,6.2],[125.0,5.9],[125.4,5.6],[126.0,6.2],[126.3,7.0],[126.5,8.0],[126.5,10],[122.0,10]]],
+["PNG",[[141.0,-2.6],[142.5,-3.1],[142.5,-8.8],[141.8,-9.0],[141.0,-9.1]]]
+];
+var MYS=[[109.65,2.08],[110.5,1.2],[111.3,1.2],[112.1,1.3],[112.6,2.2],[114.0,2.0],[114.8,2.4],[115.6,3.8],[116.5,3.9],[117.1,4.1],[117.9,4.2],[119.6,4.2],[119.6,9],[107,9],[107,2.2]];
+var TLS=[[124.05,-10.5],[124.05,-8.0],[127.6,-8.0],[127.6,-10.5]];
+var SHELF=[[[96.0,6.5],[115.0,6.5],[114.0,4.5],[111.5,2.8],[109.5,1.8],[109.0,-0.5],[110.0,-4.0],[112.0,-4.3],[114.0,-4.5],[116.5,-4.3],[117.6,-5.6],[116.6,-7.6],[115.2,-8.2],[112.0,-8.9],[108.0,-8.5],[105.0,-7.5],[104.0,-6.3],[103.0,-4.8],[101.5,-3.2],[99.5,-0.8],[98.0,1.0],[96.5,3.5],[95.0,5.5]],[[132.5,-3.0],[133.5,-4.0],[136.0,-5.0],[138.5,-7.2],[141.5,-9.0],[142.5,-9.5],[142.5,-11.5],[131.5,-11.5],[131.5,-8.5],[130.5,-6.5],[131.0,-4.5]]];
+var RIDGE=[[[96.4,4.6],[97.5,3.0],[98.5,2.2],[99.5,0.8],[100.4,-0.6],[101.2,-1.8],[102.2,-3.0],[103.2,-4.0],[104.5,-5.2]],[[106.0,-6.8],[107.0,-7.1],[108.2,-7.3],[109.2,-7.3],[110.4,-7.4],[111.6,-7.6],[112.8,-7.8],[113.8,-8.0]],[[116.5,4.0],[115.0,2.2],[113.5,1.0],[112.0,0.0],[111.0,-1.0],[110.5,-1.9]],[[115.6,-1.8],[115.8,-2.8],[115.6,-3.6]],[[124.6,1.2],[123.0,0.7],[121.0,0.6],[120.3,-0.8],[120.0,-2.0],[119.8,-3.0],[119.6,-4.0],[119.9,-5.0]],[[121.7,-2.4],[122.0,-3.0],[122.3,-4.2],[122.2,-5.0]],[[121.5,-1.2],[122.4,-1.0],[123.0,-1.2]],[[132.5,-3.0],[134.0,-3.8],[136.0,-4.1],[137.5,-4.0],[139.0,-4.1],[141.0,-4.3]],[[138.0,-2.4],[139.2,-2.8]],[[128.2,0.9],[128.1,0.0]],[[129.3,-3.0],[130.0,-3.2]],[[124.5,-9.6],[125.8,-8.8]],[[120.4,-8.6],[122.2,-8.6]],[[116.8,-8.6],[118.3,-8.5]]];
+var VOLC=[[105.42,-6.1,1],[110.44,-7.54,1],[112.95,-7.94,1],[98.39,3.17,1],[127.33,0.8,1],[101.26,-1.72,0],[115.51,-8.34,0],[116.46,-8.41,0],[118.0,-8.25,0],[124.73,1.11,0],[112.92,-8.1,0]];
+var SHIPS=[[[107.5,-4.5],[113.0,-5.4],[117.5,-6.0]],[[124.5,-6.2],[127.0,-6.5],[131.5,-5.8]],[[119.5,3.0],[118.9,0.0],[118.2,-2.5],[117.5,-4.8]],[[126.0,3.0],[129.5,1.5],[133.0,3.0]],[[97.0,-4.0],[100.5,-7.0],[104.5,-9.0]]];
+var WAVES=[[97,-3],[98,-6.5],[101,-8.5],[104,-9.2],[108,-9.4],[112,-9.6],[117,-10.2],[124,-11],[103,5.5],[106,5.2],[110,5.5],[113,-4.6],[108,-5.0],[115,-6.0],[119,-6.3],[125,-6.8],[130,-5.5],[127,-3.8],[133,-9.2],[137,-10],[139,-1.2],[132,2.2],[128,3.8],[122,3.2],[136,2.0],[141,-0.5],[121.2,-7.3],[99,5.8],[133,-6.8],[138,-0.2]];
+var MAPLAB=[["Sumatra",101.2,-1.0,11],["Jawa",111.9,-7.2,9],["Kalimantan",113.6,0.6,12],["Sulawesi",121.2,-1.9,10],["Papua",136.2,-5.4,12],["Halmahera",128.1,0.4,7],["Nusa Tenggara",121.5,-9.5,8]];
+var SEAL=[["Samudra Hindia",98.5,-8.5],["Samudra Pasifik",136.5,3.6],["Laut Jawa",111.0,-4.8],["Laut Banda",128.0,-6.0],["Laut Cina Selatan",108.5,4.3],["Laut Sulawesi",122.8,3.4],["Laut Maluku",126.2,0.0],["Laut Arafura",134.5,-9.7]];
+
+var W=3150,H=640,SEA=580,MPP=10,STEP=3;
+var CP=[[0,3000],[80,3900],[170,4800],[250,3800],[320,4300],[400,3000],[440,2000],[478,1250],[520,1900],[560,2700],[585,3500],[600,3420],[615,3500],[650,2800],[710,1900],[770,1650],[830,1610],[870,1530],[910,1460],[950,1530],[990,1620],[1040,1640],[1090,1400],[1130,1050],[1165,700],[1195,460],[1230,340],[1280,300],[1330,310],[1370,350],[1410,260],[1460,200],[1510,280],[1560,450],[1610,300],[1660,120],[1720,70],[1800,50],[1900,40],[2000,30],[2100,22],[2200,14],[2280,6],[2320,-30],[2380,-90],[2450,-130],[2500,-120],[2530,-60],[2560,20],[2595,150],[2635,260],[2675,170],[2710,10],[2750,-120],[2810,-250],[2900,-330],[3000,-350],[3150,-350]];
+var SL=[];
+(function(){for(var i=0;i<CP.length;i++){var a=CP[Math.max(0,i-1)],b=CP[Math.min(CP.length-1,i+1)];SL.push((b[1]-a[1])/(b[0]-a[0]));}})();
+function elev(x){
+ var n=CP.length;if(x<=CP[0][0])return CP[0][1];if(x>=CP[n-1][0])return CP[n-1][1];
+ var i=0;while(CP[i+1][0]<x)i++;
+ var p0=CP[i],p1=CP[i+1],h=p1[0]-p0[0],t=(x-p0[0])/h,t2=t*t,t3=t2*t;
+ return (2*t3-3*t2+1)*p0[1]+(t3-2*t2+t)*h*SL[i]+(-2*t3+3*t2)*p1[1]+(t3-t2)*h*SL[i+1];
+}
+var NS_=Math.round(W/STEP),GE=[],GY=[];
+(function(){for(var i=0;i<=NS_;i++){var x=i*STEP,e=elev(x);if(x>=1105&&x<=1190)e=Math.round(e/80)*80;GE.push(e);GY.push(SEA-e/MPP);}})();
+function gy(x){var f=x/STEP,i=Math.floor(f);if(i<0)return GY[0];if(i>=NS_)return GY[NS_];var t=f-i;return GY[i]*(1-t)+GY[i+1]*t;}
+function ge(x){return (SEA-gy(x))*MPP;}
+function RN(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function f1(v){return (Math.round(v*10)/10);}
+
+function basin(level,x0,x1){
+ var yl=SEA-level/MPP,a=null,b=null,i;
+ for(i=Math.round(x0/STEP);i<=Math.round(x1/STEP);i++){if(GY[i]>yl){if(a===null)a=i;b=i;}}
+ if(a===null)return "";
+ var d="M"+(a*STEP)+","+f1(yl)+"L"+(b*STEP)+","+f1(yl);
+ for(i=b;i>=a;i--)d+="L"+(i*STEP)+","+f1(GY[i]);
+ return d+"Z";
+}
+function groundPath(x0,x1,dy){
+ var d="",i;for(i=Math.round(x0/STEP);i<=Math.round(x1/STEP);i++)d+=(d?"L":"M")+(i*STEP)+","+f1(GY[i]+(dy||0));
+ return d;
+}
+function haze(base,amp,seed,col,op){
+ var d="M0,"+SEA,x,y;
+ for(x=0;x<=W;x+=30){y=base-amp*(.5+.5*Math.sin(x/190+seed))-amp*.45*Math.sin(x/73+seed*2.3)-amp*.2*Math.sin(x/41+seed);d+="L"+x+","+f1(y);}
+ return '<path d="'+d+'L'+W+','+SEA+'Z" fill="'+col+'" opacity="'+op+'"/>';
+}
+
+function buildDefs(){
+ var d="",rnd=RN(7),i,x,y,e;
+ function off(m){return ((SEA-m/MPP)/H).toFixed(4);}
+ d+='<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f98e0"/><stop offset=".6" stop-color="#9ed3f3"/><stop offset="1" stop-color="#e8f6fc"/></linearGradient>';
+ d+='<radialGradient id="gSun"><stop offset="0" stop-color="#fff6cf" stop-opacity="1"/><stop offset=".35" stop-color="#fff1b8" stop-opacity=".5"/><stop offset="1" stop-color="#fff1b8" stop-opacity="0"/></radialGradient>';
+ var gs=[[4800,"#ffffff"],[4500,"#f4f7f9"],[4250,"#d3dadf"],[3850,"#a5a198"],[3300,"#857f73"],[2700,"#58724c"],[1800,"#3b7336"],[900,"#4d9038"],[300,"#72a843"],[60,"#9ac04f"],[0,"#cbb97a"],[-120,"#b9a574"],[-600,"#4a3a26"]];
+ d+='<linearGradient id="gGnd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="'+H+'">';
+ gs.forEach(function(s){d+='<stop offset="'+off(s[0])+'" stop-color="'+s[1]+'"/>';});d+='</linearGradient>';
+ d+='<linearGradient id="gSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a10" stop-opacity="1"/><stop offset="1" stop-color="#0b1a10" stop-opacity="0"/></linearGradient>';
+ d+='<linearGradient id="gLt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>';
+ d+='<linearGradient id="gSea" gradientUnits="userSpaceOnUse" x1="0" y1="'+SEA+'" x2="0" y2="'+H+'"><stop offset="0" stop-color="#52c7de" stop-opacity=".78"/><stop offset=".35" stop-color="#1f93bd" stop-opacity=".82"/><stop offset="1" stop-color="#0a4a78" stop-opacity=".93"/></linearGradient>';
+ d+='<linearGradient id="gLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd0e6"/><stop offset="1" stop-color="#1a7fa6"/></linearGradient>';
+ d+='<radialGradient id="gLava"><stop offset="0" stop-color="#fff2a0"/><stop offset=".5" stop-color="#ff8a1f"/><stop offset="1" stop-color="#c8310a"/></radialGradient>';
+ d+='<pattern id="win" width="7" height="9" patternUnits="userSpaceOnUse"><rect x="1.5" y="2" width="3.5" height="4.5" fill="#fff3b8" opacity=".9"/></pattern>';
+ d+='<g id="cl" fill="#fff" opacity=".93"><ellipse cx="0" cy="0" rx="48" ry="14"/><ellipse cx="-24" cy="-8" rx="24" ry="14"/><ellipse cx="10" cy="-14" rx="28" ry="18"/><ellipse cx="36" cy="-4" rx="22" ry="12"/></g>';
+ d+='<g id="tc"><rect x="-1.4" y="-4" width="2.8" height="5" fill="#4a3a28"/><path d="M0,-34 L9,-12 L-9,-12Z" fill="currentColor"/><path d="M0,-24 L11,-3 L-11,-3Z" fill="currentColor"/><path d="M0,-24 L11,-3 L0,-3Z" fill="#000" opacity=".16"/></g>';
+ d+='<g id="tb"><rect x="-1.6" y="-11" width="3.2" height="12" fill="#5a4330"/><circle cx="0" cy="-18" r="10" fill="currentColor"/><circle cx="-6" cy="-12" r="7" fill="currentColor"/><circle cx="6" cy="-13" r="7" fill="currentColor"/><circle cx="3" cy="-21" r="6" fill="#fff" opacity=".13"/></g>';
+ d+='<g id="tp"><path d="M0,0 C2,-14 6,-26 4,-40" stroke="#6b4a2b" stroke-width="3.2" fill="none"/><g stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"><path d="M4,-40 q-16,-3 -25,9"/><path d="M4,-40 q-10,-12 -20,-10"/><path d="M4,-40 q4,-14 14,-14"/><path d="M4,-40 q16,-3 24,9"/><path d="M4,-40 q10,-10 22,-6"/></g><circle cx="3" cy="-38" r="2.6" fill="#6b4a2b"/><circle cx="6" cy="-38" r="2.6" fill="#6b4a2b"/></g>';
+ d+='<g id="tm"><path d="M0,-14 L-10,2 M0,-14 L-4,2 M0,-14 L4,2 M0,-14 L10,1" stroke="#5a4630" stroke-width="1.7" fill="none"/><circle cx="0" cy="-20" r="9" fill="currentColor"/><circle cx="-6" cy="-16" r="6" fill="currentColor"/><circle cx="6" cy="-17" r="6" fill="currentColor"/></g>';
+ d+='<g id="hs"><rect x="-9" y="-10" width="18" height="10" fill="currentColor"/><path d="M-11,-10 L0,-20 L11,-10Z" fill="#9b3d2d"/><rect x="-2" y="-6" width="4" height="6" fill="#5a3b25"/></g>';
+ d+='<g id="world">'+buildWorld(rnd)+'</g>';
+ d+='<g id="mapart">'+buildMapArt()+'</g>';
+ return d;
+}
+
+function buildWorld(rnd){
+ var s="",i,x,y,e,k;
+ s+='<rect width="'+W+'" height="'+H+'" fill="url(#gSky)"/>';
+ s+='<circle cx="430" cy="105" r="170" fill="url(#gSun)"/><circle cx="430" cy="105" r="26" fill="#fff8dc"/>';
+ s+=haze(430,80,1.2,"#a9c4d9",.55)+haze(480,60,3.7,"#8fb0c8",.62);
+ var cl=[[300,70,"a"],[820,120,"b"],[1350,62,"a"],[1900,110,"b"],[2450,72,"a"],[2950,118,"b"],[560,170,"b"],[2150,190,"a"]];
+ cl.forEach(function(c){s+='<g transform="translate('+c[0]+','+c[1]+') scale('+(c[2]=="a"?1.3:1)+')"><use href="#cl" class="cloud '+(c[2]=="b"?"b":"")+'"/></g>';});
+ var d="M0,"+H;for(i=0;i<=NS_;i++)d+="L"+(i*STEP)+","+f1(GY[i]);d+="L"+W+","+H+"Z";
+ s+='<path d="'+d+'" fill="url(#gGnd)"/>';
+ var sh="",lt="",a;
+ for(i=0;i<NS_;i++){
+  if(GE[i]<-30&&GE[i+1]<-30)continue;
+  var y0=GY[i],y1=GY[i+1],sl=y1-y0,xx=i*STEP;
+  if(sl>.5){a=Math.min(1,sl/(STEP*1.6))*.34;sh+='<path opacity="'+a.toFixed(2)+'" d="M'+xx+','+f1(y0)+'L'+(xx+STEP)+','+f1(y1)+'v70h-'+STEP+'z"/>';}
+  else if(sl<-.5){a=Math.min(1,-sl/(STEP*1.6))*.24;lt+='<path opacity="'+a.toFixed(2)+'" d="M'+xx+','+f1(y0)+'L'+(xx+STEP)+','+f1(y1)+'v70h-'+STEP+'z"/>';}
+ }
+ s+='<g fill="url(#gSh)">'+sh+'</g><g fill="url(#gLt)">'+lt+'</g>';
+ var rk="";
+ for(x=10;x<W;x+=11){e=ge(x);if(e>2500&&e<4700){y=gy(x)+5;rk+="M"+x+","+f1(y)+"l"+f1((rnd()-.5)*9)+","+Math.round(18+rnd()*46);}}
+ s+='<path d="'+rk+'" stroke="rgba(20,18,15,.24)" stroke-width="1.6" fill="none"/>';
+ var rd="";for(i=0;i<=NS_;i+=2)rd+=(rd?"L":"M")+(i*STEP)+","+f1(GY[i]);
+ s+='<path d="'+rd+'" stroke="rgba(25,22,18,.3)" stroke-width="1.3" fill="none"/>';
+ var cy=gy(600);
+ s+='<ellipse cx="600" cy="'+f1(cy-2)+'" rx="15" ry="4.6" fill="#33241c"/><ellipse class="glow" cx="600" cy="'+f1(cy-2)+'" rx="10" ry="3" fill="url(#gLava)"/>';
+ s+='<path d="'+groundPath(606,646,1)+'" stroke="#ff6a1f" stroke-width="3" stroke-dasharray="16 6" fill="none" opacity=".85" stroke-linecap="round"/>';
+ for(k=0;k<7;k++)s+='<circle class="sm1" cx="'+(597+(k%3)*5)+'" cy="'+f1(cy-6)+'" r="'+(11+(k%3)*2)+'" fill="'+(k%2?"#9a9a9a":"#767676")+'" style="animation-delay:-'+(k*.85).toFixed(2)+'s"/>';
+ // tanah terasering dan kebun teh
+ var tf="",tw="";
+ for(i=Math.round(1105/STEP);i<Math.round(1190/STEP);i++){if(GE[i]==GE[i+1]){tf+="M"+(i*STEP)+","+f1(GY[i]+2.5)+"h"+STEP;tw+="M"+(i*STEP)+","+f1(GY[i]-.5)+"h"+STEP;}}
+ s+='<path d="'+tf+'" stroke="#86bf45" stroke-width="5" fill="none"/><path d="'+tw+'" stroke="#d6eef6" stroke-width="1.6" fill="none" opacity=".9"/>';
+ [3,11,19].forEach(function(o,j){s+='<path d="'+groundPath(1004,1096,o)+'" stroke="'+(j==1?"#2f8a3a":"#276b32")+'" stroke-width="7" stroke-dasharray="10 3" stroke-linecap="round" fill="none"/>';});
+ // sawah dataran rendah
+ [[1622,1728],[1830,1892]].forEach(function(r){
+  s+='<path d="'+groundPath(r[0],r[1],-1)+'" stroke="#a6cf4b" stroke-width="7" fill="none"/>';
+  s+='<path d="'+groundPath(r[0],r[1],-6)+'" stroke="#5f9b2b" stroke-width="9" stroke-dasharray="1.6 4.4" fill="none"/>';
+  s+='<path d="'+groundPath(r[0],r[1],1.5)+'" stroke="#d3eaf5" stroke-width="1.6" stroke-dasharray="14 6" fill="none"/>';
+ });
+ // pohon
+ var skip=[[848,990],[1196,1380],[1100,1198],[1000,1098],[1618,1730],[1826,1894],[1888,2040],[2040,2335],[572,628]];
+ function sk(x){for(var j=0;j<skip.length;j++)if(x>=skip[j][0]&&x<=skip[j][1])return true;return false;}
+ var co=["#2f5e3a","#2a5535","#356b40","#2c5a3a"],br=["#3d7a35","#357030","#4a8a3c","#2f6a33","#558f3e"];
+ var tr="";
+ for(x=8;x<W;x+=6+rnd()*10){
+  e=ge(x);if(e<=15||sk(x)||e>3500)continue;
+  if(e>2800&&rnd()>.45)continue;
+  if(e<160&&rnd()>.3)continue;
+  y=gy(x)+3;var sc=.7+rnd()*.7;
+  if(x>2540&&x<2720){continue;}
+  if(e>1900)tr+='<use href="#tc" transform="translate('+f1(x)+','+f1(y)+') scale('+sc.toFixed(2)+')" style="color:'+co[Math.floor(rnd()*co.length)]+'"/>';
+  else tr+='<use href="#tb" transform="translate('+f1(x)+','+f1(y)+') scale('+sc.toFixed(2)+')" style="color:'+br[Math.floor(rnd()*br.length)]+'"/>';
+ }
+ s+=tr;
+ // air: danau, waduk, sungai
+ s+='<path d="'+basin(1560,840,1000)+'" fill="url(#gLake)"/>';
+ var lk=basin(1560,840,1000);
+ s+='<path d="'+basin(390,1190,1372)+'" fill="url(#gLake)"/>';
+ var yl=SEA-1560/MPP,yr=SEA-390/MPP;
+ s+='<path class="wv" d="M820,'+f1(yl+4)+'h30m25,0h20m25,0h28" stroke="#fff" stroke-width="1.6" opacity=".55" fill="none"/>';
+ s+='<path class="wv b" d="M1190,'+f1(yr+5)+'h26m34,0h30m40,0h36m30,0h30" stroke="#fff" stroke-width="1.6" opacity=".5" fill="none"/>';
+ var seg=[[452,508,3],[1392,1470,4],[1652,1790,7],[1790,1960,9],[1960,2290,13]];
+ seg.forEach(function(g){
+  s+='<path d="'+groundPath(g[0],g[1],g[2]/2)+'" stroke="#3b9fd0" stroke-width="'+g[2]+'" stroke-linejoin="round" fill="none"/>';
+  s+='<path class="flow" d="'+groundPath(g[0],g[1],g[2]/2)+'" stroke="#e7f6fc" stroke-width="'+Math.max(1.4,g[2]/4)+'" fill="none" opacity=".7"/>';
+ });
+ // bendungan
+ var dl=1349,dr=1394;
+ s+='<path d="M'+dl+','+f1(gy(dl)+3)+'L1362,533L1380,533L'+dr+','+f1(gy(dr)+3)+'Z" fill="#c7cbcf" stroke="#8c949b" stroke-width="1.5"/>';
+ s+='<path d="M1363,537h16M1360,542h22M1357,547h28" stroke="#9aa2a9" stroke-width="1"/>';
+ s+='<path class="flow" d="M1381,536L'+(dr-1)+','+f1(gy(dr))+'" stroke="#fff" stroke-width="3" fill="none"/>';
+ s+='<rect x="1395" y="'+f1(gy(1400)-14)+'" width="22" height="14" fill="#d7d2c8" stroke="#8a8478"/><rect x="1400" y="'+f1(gy(1400)-9)+'" width="5" height="9" fill="#6f6a60"/><path d="M1424,'+f1(gy(1424))+'v-30l-6,0l12,0M1424,'+f1(gy(1424)-24)+'h12" stroke="#6b7280" stroke-width="2" fill="none"/>';
+ // desa, jembatan, kota
+ var hc=["#e8d9b5","#d9c7a0","#f0e4c8","#cdb98f"];
+ [1738,1754,1771,1786].forEach(function(hx,j){s+='<use href="#hs" transform="translate('+hx+','+f1(gy(hx)+1)+') scale('+(.9+j%2*.2)+')" style="color:'+hc[j%4]+'"/>';});
+ s+='<path d="M1798,'+f1(gy(1798)-16)+'H1862" stroke="#6b7280" stroke-width="4"/><path d="M1798,'+f1(gy(1798)-20)+'H1862M1808,'+f1(gy(1808)-16)+'V'+f1(gy(1808))+'M1830,'+f1(gy(1830)-16)+'V'+f1(gy(1830)+4)+'M1852,'+f1(gy(1852)-16)+'V'+f1(gy(1852))+'" stroke="#9aa3ad" stroke-width="2" fill="none"/>';
+ var bc=["#9fb0c0","#c9d3dc","#7f94a6","#e4e9ee","#b4c2cf","#8aa0b3"];
+ for(x=1894;x<2034;){
+  var w=13+rnd()*16,h=26+rnd()*98,bx=x,by=gy(x+w/2)+1,col=bc[Math.floor(rnd()*bc.length)];
+  s+='<rect x="'+f1(bx)+'" y="'+f1(by-h)+'" width="'+f1(w)+'" height="'+f1(h)+'" fill="'+col+'" stroke="#5c6b78" stroke-width=".8"/><rect x="'+f1(bx)+'" y="'+f1(by-h)+'" width="'+f1(w)+'" height="'+f1(h)+'" fill="url(#win)"/>';
+  if(h>90)s+='<path d="M'+f1(bx+w/2)+','+f1(by-h)+'v-12" stroke="#5c6b78" stroke-width="1.5"/>';
+  x+=w+3+rnd()*3;
+ }
+ // delta, bakau, pasir
+ s+='<path d="'+groundPath(2040,2262,3.5)+'" stroke="#8b7a52" stroke-width="7" fill="none" opacity=".92"/>';
+ s+='<path class="flow" d="'+groundPath(2040,2262,6)+'" stroke="#e7f6fc" stroke-width="2.4" fill="none" opacity=".6"/>';
+ var mg=["#2f6f3b","#3b7d42","#27633a"];
+ for(x=2046;x<2236;x+=7+rnd()*7)s+='<use href="#tm" transform="translate('+f1(x)+','+f1(gy(x)+3)+') scale('+(.7+rnd()*.5).toFixed(2)+')" style="color:'+mg[Math.floor(rnd()*3)]+'"/>';
+ var sd="",run=false;
+ for(i=Math.round(1500/STEP);i<=NS_;i++){var ok=GE[i]>-25&&GE[i]<12;if(ok){sd+=(run?"L":"M")+(i*STEP)+","+f1(GY[i]+1.5);run=true;}else run=false;}
+ s+='<path d="'+sd+'" stroke="#ecdba4" stroke-width="6" stroke-linejoin="round" fill="none"/>';
+ // laut
+ var cx=2300;for(i=Math.round(1500/STEP);i<NS_;i++){if(GE[i]<=0){cx=i*STEP;break;}}
+ s+='<rect x="'+(cx-4)+'" y="'+SEA+'" width="'+(W-cx+4)+'" height="'+(H-SEA)+'" fill="url(#gSea)"/>';
+ var cp="",rn=false,rs=0;
+ for(i=Math.round(1500/STEP);i<=NS_;i++){if(GE[i]<0){if(!rn){rs=i*STEP;rn=true;}}else if(rn){cp+='<rect x="'+rs+'" y="560" width="'+(i*STEP-rs)+'" height="40"/>';rn=false;}}
+ if(rn)cp+='<rect x="'+rs+'" y="560" width="'+(W-rs)+'" height="40"/>';
+ s+='<clipPath id="cpW">'+cp+'</clipPath>';
+ var wl="";for(i=0;i<(W+300)/20;i++)wl+=(i?"t20,0":"q10,-5 20,0");
+ s+='<g clip-path="url(#cpW)"><path class="wv" d="M'+(cx-120)+','+SEA+wl+'" stroke="#fff" stroke-width="2.2" fill="none" opacity=".7"/><path class="wv b" d="M'+(cx-100)+','+(SEA+7)+wl+'" stroke="#fff" stroke-width="1.4" fill="none" opacity=".35"/></g>';
+ s+='<path d="M'+cx+','+SEA+'H'+W+'" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-dasharray="10 8" fill="none" opacity="0"/>';
+ // ikan
+ [[2420,622,"#ffd166"],[2700,606,"#ff9f68"],[2900,625,"#ffe08a"],[3040,598,"#ffb3a7"]].forEach(function(f,j){s+='<g transform="translate('+f[0]+','+f[1]+')"><g class="fish" style="animation-delay:-'+(j*2)+'s"><ellipse rx="9" ry="4" fill="'+f[2]+'"/><path d="M-8,0L-15,-4V4Z" fill="'+f[2]+'"/><circle cx="4" cy="-1" r="1" fill="#222"/></g></g>';});
+ // pelabuhan
+ var cc=["#c0392b","#2e86c1","#27ae60","#f39c12","#7f8c8d","#8e44ad"];
+ for(x=2166;x<2268;x+=15){var n=1+Math.floor(rnd()*3);for(k=0;k<n;k++)s+='<rect x="'+x+'" y="'+f1(gy(x)-8*(k+1)+.5)+'" width="14" height="7.5" fill="'+cc[Math.floor(rnd()*cc.length)]+'" stroke="#222" stroke-width=".5"/>';}
+ s+='<rect x="2148" y="'+f1(gy(2150)-24)+'" width="34" height="24" fill="#cfd6dc" stroke="#6b7580"/><path d="M2145,'+f1(gy(2150)-24)+'L2165,'+f1(gy(2150)-34)+'L2185,'+f1(gy(2150)-24)+'Z" fill="#8a96a1"/>';
+ s+='<rect x="2276" y="'+(SEA-10)+'" width="122" height="4.5" fill="#7a6a58"/>';
+ for(x=2282;x<=2394;x+=16)s+='<path d="M'+x+','+(SEA-6)+'V'+(SEA+34)+'" stroke="#5b4a3a" stroke-width="3"/>';
+ s+='<g stroke="#e0a100" stroke-width="3" fill="none"><path d="M2318,'+(SEA-10)+'V512M2334,'+(SEA-10)+'V512M2312,512H2412M2318,540H2334M2318,512L2334,540M2334,512L2318,540"/></g><rect x="2392" y="512" width="8" height="8" fill="#555"/><path d="M2396,520V548" stroke="#555" stroke-width="1.5"/>';
+ s+='<g class="ship"><g transform="translate(2398,0)"><path d="M0,'+(SEA-17)+'H118L104,'+(SEA+6)+'H16Z" fill="#34495e"/><path d="M2,'+(SEA-13)+'H116" stroke="#c0392b" stroke-width="3"/>';
+ for(i=0;i<6;i++)for(k=0;k<2;k++)s+='<rect x="'+(8+i*13)+'" y="'+(SEA-30+k*-0-(k*0))+'" width="12" height="13" fill="'+cc[(i+k*2)%6]+'" stroke="#222" stroke-width=".5" transform="translate(0,'+(-k*13)+')"/>';
+ s+='<rect x="92" y="'+(SEA-44)+'" width="20" height="27" fill="#f4f6f8" stroke="#6b7580"/><rect x="95" y="'+(SEA-40)+'" width="14" height="4" fill="#4a6fa5"/><rect x="98" y="'+(SEA-52)+'" width="6" height="9" fill="#c0392b"/></g></g>';
+ // pulau: pohon kelapa
+ var pc=["#2f7d32","#3c8c3a","#2b6e30"];
+ for(x=2556;x<2706;x+=12+rnd()*8){e=ge(x);if(e<25)continue;s+='<use href="#tp" transform="translate('+f1(x)+','+f1(gy(x)+2)+') scale('+(.8+rnd()*.5).toFixed(2)+')" style="color:'+pc[Math.floor(rnd()*3)]+'"/>';}
+ for(x=2570;x<2700;x+=17){e=ge(x);if(e<40)continue;s+='<use href="#tb" transform="translate('+f1(x+5)+','+f1(gy(x+5)+2)+') scale(.65)" style="color:#4a8a3c"/>';}
+ // perahu nelayan
+ s+='<g transform="translate(2860,'+SEA+')"><g class="ship"><path d="M-26,-6H26L18,4H-18Z" fill="#7a4b2a"/><path d="M0,-6V-44L22,-10Z" fill="#f3ead0" stroke="#b9a77a" stroke-width=".8"/><path d="M0,-6V-38L-14,-10Z" fill="#e4d8b8"/></g></g>';
+ // garis permukaan laut dan skala
+ s+='<path d="M0,'+SEA+'H'+cx+'" stroke="#fff" stroke-width="1.4" stroke-dasharray="9 7" opacity=".75" fill="none"/>';
+ s+='<text x="110" y="'+(SEA-6)+'" font-size="15" font-weight="700" fill="#fff" stroke="#1d2733" stroke-width="3" paint-order="stroke">0 m = permukaan laut</text>';
+ return s;
+}
+
+function pinY(f){return Math.min(gy(f.x),SEA)-f.o;}
+function buildPins(){
+ var s="";
+ F.forEach(function(f){
+  if(f.x==null)return;
+  var py=pinY(f),base=Math.min(gy(f.x),SEA),c=CATS[f.j].c,lw=Math.round(f.n.length*11.2+18),ly=-(26+(f.ld||0)*34);
+  s+='<g class="pin" data-id="'+f.id+'" transform="translate('+f.x+','+f1(py)+')" tabindex="0" role="button" aria-label="'+f.n+'">';
+  s+='<path d="M0,15V'+f1(base-py)+'" stroke="#fff" stroke-width="2" stroke-dasharray="3 4" opacity=".9"/>';
+  s+='<circle class="pr" r="15" fill="'+c+'"/><circle class="core" r="15" fill="'+c+'"/>';
+  s+='<text y="6" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">'+f.j+'</text>';
+  s+='<g class="ck" transform="translate(12,-12)"><circle r="8" fill="#1e7e34" stroke="#fff" stroke-width="1.5"/><path d="M-4,0L-1,3L4,-3" stroke="#fff" stroke-width="2" fill="none"/></g>';
+  s+='<g class="lb" transform="translate(0,'+ly+')"><rect x="'+(-lw/2)+'" y="-15" width="'+lw+'" height="28" rx="8" fill="#fff" fill-opacity=".94" stroke="rgba(0,0,0,.25)"/><text y="6" text-anchor="middle" font-size="19" font-weight="700" fill="#1d2733">'+f.n+'</text></g>';
+  s+='</g>';
+ });
+ return s;
+}
+
+function mx(lon){return (lon-95)*20;}
+function my(lat){return (6.5-lat)*20;}
+function chaikin(p,n){for(var k=0;k<n;k++){var q=[],i;for(i=0;i<p.length;i++){var a=p[i],b=p[(i+1)%p.length];q.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]]);q.push([.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]]);}p=q;}return p;}
+function chaikinOpen(p,n){for(var k=0;k<n;k++){var q=[p[0]],i;for(i=0;i<p.length-1;i++){var a=p[i],b=p[i+1];q.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]]);q.push([.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]]);}q.push(p[p.length-1]);p=q;}return p;}
+function mpath(pts,closed){var d="";pts.forEach(function(p,i){d+=(i?"L":"M")+f1(p[0])+","+f1(p[1]);});return d+(closed?"Z":"");}
+function lpt(a){return [mx(a[0]),my(a[1])];}
+function buildMapArt(){
+ var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,s="",lon,lat,k;
+ s+='<linearGradient id="gOc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f3"/><stop offset=".55" stop-color="#9fd0ea"/><stop offset="1" stop-color="#86bfe0"/></linearGradient>';
+ s+='<linearGradient id="gLd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9d98a"/><stop offset=".5" stop-color="#78b765"/><stop offset="1" stop-color="#4f8f47"/></linearGradient>';
+ s+='<linearGradient id="gNb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6e2d4"/><stop offset="1" stop-color="#cfcab8"/></linearGradient>';
+ s='<defs>'+s;
+ var isl=ISL.map(function(it){var pts=chaikin(it[1].map(lpt),2);return{n:it[0],d:mpath(pts,true)};});
+ isl.forEach(function(o,i){s+='<clipPath id="cp'+i+'"><path d="'+o.d+'"/></clipPath>';});
+ var KAL=0,TIM=0;isl.forEach(function(o,i){if(o.n==="Kalimantan")KAL=i;if(o.n==="Timor")TIM=i;});
+ s+='</defs><rect x="-1500" y="-1500" width="4000" height="3500" fill="url(#gOc)"/>';
+ /* paparan benua (laut dangkal) */
+ SHELF.forEach(function(sh){var d=mpath(chaikin(sh.map(lpt),2),true);s+='<path d="'+d+'" fill="#cdeff0" stroke="#cdeff0" stroke-width="16" stroke-linejoin="round" opacity=".22"/><path d="'+d+'" fill="#cdeff0" stroke="#cdeff0" stroke-width="8" stroke-linejoin="round" opacity=".3"/><path d="'+d+'" fill="#d9f4f1" opacity=".55"/>';});
+ for(lon=95;lon<=140;lon+=5)s+='<path d="M'+mx(lon)+',-60V420" stroke="#fff" stroke-opacity=".45" stroke-width=".6"/><text x="'+(mx(lon)+2)+'" y="9" font-size="7" fill="#4b7894">'+lon+'\u00b0BT</text>';
+ for(lat=5;lat>=-10;lat-=5)s+='<path d="M-80,'+my(lat)+'H1020" stroke="#fff" stroke-opacity="'+(lat===0?0:.45)+'" stroke-width=".6"/>';
+ s+='<path d="M-80,'+my(0)+'H1020" stroke="#e0513d" stroke-width="1.1" stroke-dasharray="6 4"/><text x="4" y="'+(my(0)-3)+'" font-size="8" font-weight="700" fill="#c0392b">Khatulistiwa (0\u00b0)</text>';
+ /* ombak */
+ WAVES.forEach(function(w,i){s+='<path class="wv" style="animation-delay:-'+((i*0.7)%4).toFixed(1)+'s" d="M'+f1(mx(w[0]))+','+f1(my(w[1]))+'q3,-3 6,0t6,0t6,0" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>';});
+ /* negara tetangga */
+ NEIGH.forEach(function(n){var d=mpath(chaikin(n[1].map(lpt),2),true);s+='<path d="'+d+'" fill="none" stroke="#e8f7f4" stroke-width="5" stroke-linejoin="round" opacity=".6"/><path d="'+d+'" fill="url(#gNb)" stroke="#a7a390" stroke-width=".9" stroke-linejoin="round"/>';});
+ /* pulau Indonesia */
+ isl.forEach(function(o){s+='<path d="'+o.d+'" fill="none" stroke="#bfeaf0" stroke-width="9" stroke-linejoin="round" opacity=".35"/><path class="cg" d="'+o.d+'" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" opacity=".7"/><path d="'+o.d+'" fill="url(#gLd)" stroke="#3d6d3a" stroke-width="1" stroke-linejoin="round"/>';});
+ /* wilayah negara lain di pulau bersama */
+ s+='<g clip-path="url(#cp'+KAL+')"><path d="'+mpath(MYS.map(lpt),true)+'" fill="url(#gNb)"/></g><g clip-path="url(#cp'+TIM+')"><path d="'+mpath(TLS.map(lpt),true)+'" fill="url(#gNb)"/></g>';
+ s+='<path d="'+mpath(chaikinOpen([[109.65,2.08],[110.5,1.2],[111.3,1.2],[112.1,1.3],[112.6,2.2],[114.0,2.0],[114.8,2.4],[115.6,3.8],[116.5,3.9],[117.1,4.1],[117.9,4.2]].map(lpt),1),false)+'" fill="none" stroke="#8d8a78" stroke-width=".8" stroke-dasharray="3 2" clip-path="url(#cp'+KAL+')"/>';
+ /* barisan pegunungan */
+ s+='<g opacity=".75">';
+ RIDGE.forEach(function(r){var d=mpath(chaikinOpen(r.map(lpt),2),false);s+='<path d="'+d+'" fill="none" stroke="#8c6a3c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/><path d="'+d+'" fill="none" stroke="#8c6a3c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/><path d="'+d+'" fill="none" stroke="#c9a46a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>';});
+ s+='</g><ellipse cx="'+f1(mx(137.2))+'" cy="'+f1(my(-4.08))+'" rx="5" ry="2.6" fill="#fff" opacity=".95"/>';
+ /* gunung api */
+ VOLC.forEach(function(v,i){var x=f1(mx(v[0])),y=f1(my(v[1]));
+  s+='<path d="M'+(x-4)+','+(y+3)+'L'+x+','+(y-5)+'L'+(x+4)+','+(y+3)+'Z" fill="#7a3b24" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/>';
+  if(v[2]&&!rm)for(k=0;k<3;k++)s+='<circle class="vs" cx="'+x+'" cy="'+(y-6)+'" r="2.4" fill="#f4f4f4" style="animation-delay:-'+(k*1.1+i*.3).toFixed(1)+'s"/>';});
+ /* awan melintas */
+ if(!rm)[[40,2,46,-3],[150,3,60,-20],[250,1,38,-34],[320,2,52,-9],[60,3,66,-44]].forEach(function(c,i){var y=c[0],sc=1+c[1]*.12;s+='<g class="cl" style="animation-duration:'+c[2]+'s;animation-delay:'+c[3]+'s"><g transform="translate(0,'+y+') scale('+sc+')"><ellipse cx="6" cy="14" rx="20" ry="4" fill="#1b3a2a" opacity=".1"/><ellipse cx="0" cy="0" rx="13" ry="5" fill="#fff" opacity=".72"/><ellipse cx="-8" cy="2" rx="9" ry="4" fill="#fff" opacity=".72"/><ellipse cx="9" cy="-2" rx="9" ry="5" fill="#fff" opacity=".72"/></g></g>';});
+ /* label */
+ var NEIGH_L=[["Malaysia",101.9,4.2,6.5],["Malaysia",114.6,3.3,6.5],["Filipina",124.9,6.0,6.5],["Timor Leste",125.6,-9.15,5.5],["Papua Nugini",141.4,-6.0,6.5]];
+ NEIGH_L.forEach(function(t){s+='<text x="'+f1(mx(t[1]))+'" y="'+f1(my(t[2]))+'" font-size="'+t[3]+'" fill="#7c7866" text-anchor="'+(t[0]==="Papua Nugini"?"end":"middle")+'" font-style="italic">'+t[0]+'</text>';});
+ SEAL.forEach(function(t){s+='<text x="'+mx(t[1])+'" y="'+my(t[2])+'" font-size="8.5" font-style="italic" fill="#2d6a8f" text-anchor="middle">'+t[0]+'</text>';});
+ MAPLAB.forEach(function(t){s+='<text x="'+mx(t[1])+'" y="'+my(t[2])+'" font-size="'+t[3]+'" font-weight="700" fill="#1f3a1f" stroke="#fff" stroke-width="2.4" paint-order="stroke" text-anchor="middle">'+t[0]+'</text>';});
+ /* kapal dan pesawat */
+ if(!rm){
+  SHIPS.forEach(function(r,i){var a=r.map(lpt),pts=a.concat(a.slice(0,-1).reverse()),d=mpath(chaikinOpen(pts,1),false);
+   s+='<g><path d="M-5,0L5,0L3,3L-3,3Z" fill="#c0392b" stroke="#fff" stroke-width=".7"/><path d="M0,-.4V-8L5,-1.4Z" fill="#fff" stroke="#6b7c88" stroke-width=".5"/><animateMotion dur="'+(34+i*9)+'s" begin="-'+(i*7)+'s" repeatCount="indefinite" path="'+d+'"/></g>';});
+  var A=lpt([106.85,-6.2]),B=lpt([140.7,-2.55]),C=[(A[0]+B[0])/2,Math.min(A[1],B[1])-70],pd="M"+f1(A[0])+","+f1(A[1])+"Q"+f1(C[0])+","+f1(C[1])+" "+f1(B[0])+","+f1(B[1]);
+  s+='<path d="'+pd+'" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 4" opacity=".6"/><g><path d="M7,0L-4,-5L-2,0L-4,5Z" fill="#fff" stroke="#35566b" stroke-width=".8" stroke-linejoin="round"/><path d="M1,0L-3,-8L-1.5,0L-3,8Z" fill="#e8f1f6" stroke="#35566b" stroke-width=".6" stroke-linejoin="round"/><animateMotion dur="26s" repeatCount="indefinite" rotate="auto" path="'+pd+'"/></g>';
+ }
+ /* kompas dan skala */
+ s+='<g transform="translate(906,318)"><circle r="15" fill="#fff" opacity=".75" stroke="#6f8ea3" stroke-width=".8"/><g class="nd"><path d="M0,-12L3.5,0L-3.5,0Z" fill="#d6402b"/><path d="M0,12L3.5,0L-3.5,0Z" fill="#5d6d78"/></g><circle r="1.5" fill="#fff" stroke="#5d6d78" stroke-width=".6"/><text y="-17" font-size="7.5" font-weight="800" fill="#25465c" text-anchor="middle">U</text></g>';
+ var u=1000/111.19*20;
+ s+='<g transform="translate(22,338)"><rect x="0" y="0" width="'+f1(u/2)+'" height="4" fill="#25465c"/><rect x="'+f1(u/2)+'" y="0" width="'+f1(u/2)+'" height="4" fill="#fff" stroke="#25465c" stroke-width=".6"/><rect width="'+f1(u)+'" height="4" fill="none" stroke="#25465c" stroke-width=".6"/><text x="0" y="-2" font-size="6.5" fill="#25465c" text-anchor="middle">0</text><text x="'+f1(u/2)+'" y="-2" font-size="6.5" fill="#25465c" text-anchor="middle">500</text><text x="'+f1(u)+'" y="-2" font-size="6.5" fill="#25465c" text-anchor="middle">1.000 km</text></g>';
+ return s;
+}
+
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,".");}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function temp(m){var t=27-0.6*m/100;return (Math.round(t)+"").replace("-","\u2212");}
+
+$("#defs").innerHTML=buildDefs();
+$("#pins").innerHTML=buildPins();
+
+var seen={},sel=null,mode="pano",filt="all";
+var info=$("#info"),pano=$("#pano"),psvg=$("#psvg"),panowrap=$("#panowrap"),readout=$("#readout"),ruler=$("#ruler"),seek=$("#seek"),tprog=$("#tprog"),mtprog=$("#mtprog");
+var scale=1;
+function passes(f){return filt==="all"||(filt==="alam"&&f.j!=="B")||(filt==="buatan"&&f.j==="B");}
+
+
+/* ---------- narator pria berbahasa Indonesia ---------- */
+var VO={busy:false,guard:0,on:"speechSynthesis" in window,ok:"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window,voice:null,q:[],tm:0,gen:0};
+function pickVoice(){
+ if(!VO.ok)return;
+ var all=speechSynthesis.getVoices();
+ var idVoices=all.filter(function(v){
+  return /^id([-_]|$)/i.test(v.lang)||/bahasa indonesia|indonesian/i.test(v.name);
+ });
+ /* Dahulukan suara yang secara eksplisit dikenali sebagai suara pria.
+    Nama suara berbeda-beda menurut peramban dan sistem operasi. */
+ var male=/andika|rizki|ardi|dimas|male|man|pria|laki|masculine/i;
+ var female=/female|woman|wanita|perempuan|siti|gadis/i;
+ VO.voice=idVoices.filter(function(v){return male.test(v.name)||v.gender==="male";})[0]
+  ||idVoices.filter(function(v){return !female.test(v.name)&&v.gender!=="female";})[0]
+  ||idVoices[0]||null;
+}
+if(VO.ok){pickVoice();if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=pickVoice;}
+function plain(h){var d=document.createElement("div");d.innerHTML=String(h).replace(/<br\s*\/?>/gi,". ").replace(/<\/(p|h3|div|strong)>/gi,". ");return (d.textContent||"").replace(/[\u2713\u2717\u2192\u2190\u2191]/g," ").replace(/\s+/g," ").replace(/\.\s*\./g,".").replace(/\bdpl\b/g,"di atas permukaan laut").replace(/(\d)\s*\u00b0C/g,"$1 derajat Celsius").trim();}
+function voStop(){VO.gen++;clearTimeout(VO.tm);clearTimeout(VO.guard);VO.busy=false;if(VO.ok)speechSynthesis.cancel();}
+function say(text){
+ if(!VO.on||!VO.ok||!text)return;voStop();var g=VO.gen;VO.busy=true;VO.guard=setTimeout(function(){VO.busy=false;},60000);
+ var parts=plain(text).match(/[^,.;:!?]+[,.;:!?]*/g)||[];
+ try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}
+ function next(i){
+  if(g!==VO.gen)return;
+  if(i>=parts.length){VO.busy=false;clearTimeout(VO.guard);return;}
+  var t=parts[i].trim();if(!t){next(i+1);return;}
+  var u=new SpeechSynthesisUtterance(t);u.lang="id-ID";if(VO.voice)u.voice=VO.voice;u.pitch=0.92;u.rate=0.94;
+  var gap=/[.!?]$/.test(t)?500:/[,;:]$/.test(t)?300:0,done=false;
+  function fin(){if(done)return;done=true;VO.tm=setTimeout(function(){next(i+1);},gap);}
+  u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);
+ }
+ VO.tm=setTimeout(function(){next(0);},70);
+}
+function voBtn(){var b=$("#vo");b.setAttribute("aria-pressed",VO.on?"true":"false");b.setAttribute("aria-label","Suara navigasi: "+(VO.on?"hidup":"mati"));}
+voBtn();
+$("#hm").addEventListener("click",function(){resetAll();say("Beranda. "+TABV.lab);});
+$("#vo").addEventListener("click",function(){
+ if(!VO.ok){alert("Perangkat ini belum mendukung suara.");return;}
+ VO.on=!VO.on;voBtn();
+ if(VO.on){pickVoice();say("Halo, teman-teman! Saya akan menemani kalian menjelajahi berbagai kenampakan geografis di Indonesia.");}else voStop();
+});
+var TABV={lab:"Lab virtual. Ketuk penanda pada gambar atau peta untuk mempelajari setiap kenampakan, atau tekan putar tur."};
+
+/* ---------- cuplikan gambar ---------- */
+function thumb(f){
+ var x0=clamp(f.x-270,0,W-540),base=Math.min(gy(f.x),SEA),y0=clamp(base-290,0,H-390),wet=gy(f.x)>SEA,cy=wet?SEA+34:Math.round(base-12);
+ return '<svg viewBox="'+x0+' '+y0+' 540 390" role="img" aria-label="Cuplikan '+f.n+'"><use href="#world"/><circle cx="'+f.x+'" cy="'+cy+'" r="36" fill="none" stroke="#fff" stroke-width="9" opacity=".9"/><circle cx="'+f.x+'" cy="'+cy+'" r="36" fill="none" stroke="#ffb300" stroke-width="5"/></svg>';
+}
+
+/* ---------- info dan jurnal ---------- */
+function showInfo(f){
+ if(!f){info.innerHTML='<h3>Ayo jelajahi!</h3><p>Ketuk penanda berhuruf <b>D</b>, <b>P</b>, atau <b>B</b> pada gambar, atau tekan <b>Putar tur</b> agar kamu dipandu dari pegunungan sampai laut. Setiap kenampakan yang kamu temukan akan tercatat di Jurnal penjelajah.</p>';return;}
+ var c=CATS[f.j];
+ var h=(f.x!=null?'<div class="thwrap">'+thumb(f)+'</div>':'')+'<div class="ih"><span class="cd" style="background:'+c.c+'">'+f.j+'</span><div><h3>'+f.n+'</h3><div class="ct">'+c.n+'</div></div></div>';
+ h+='<p><b>Ciri-ciri:</b> '+f.c+'</p><p><b>Contoh di Indonesia:</b> '+f.e+'</p><p><b>Manfaat bagi kehidupan:</b> '+f.m+'</p><p class="fk"><b>Tahukah kamu?</b> '+f.f+'</p>';
+ h+='<div class="acts"><button class="btn onlym" data-act="up">&#8593; Ke gambar</button><button class="btn" data-act="map">Lihat di peta</button>'+(f.x!=null?'<button class="btn" data-act="pano">Lihat di penampang</button>':'')+'</div>';
+ info.innerHTML=h;
+ say(f.n+'. '+f.c+' Contohnya, '+f.e+'. Manfaatnya, '+f.m);
+}
+info.addEventListener("click",function(e){
+ var b=e.target.closest("button");if(!b||!sel)return;var f=FM[sel],a=b.dataset.act;
+ if(a==="map"){setMode("map");map1.region(f.reg);}
+ else if(a==="pano"){setMode("pano");scrollToX(f.x);}
+ else if(a==="up"){(mode==="pano"?panowrap:$("#v-map")).scrollIntoView({behavior:"smooth",block:"start"});}
+});
+function renderJur(){
+ var n=0,t=F.length,rows="",k=0;
+ F.forEach(function(f){if(seen[f.id])n++;});
+ var order=["D","P","B"],list=[];order.forEach(function(j){F.forEach(function(f){if(f.j===j)list.push(f);});});
+ var chips=list.map(function(f){return '<button class="chip'+(seen[f.id]?" seen":"")+(sel===f.id?" sel":"")+'" data-id="'+f.id+'"><span class="cd" style="background:'+CATS[f.j].c+'">'+f.j+'</span>'+f.n+'<span class="ck">&#10003;</span></button>';}).join("");
+ list.forEach(function(f){if(seen[f.id]){k++;rows+='<tr><td>'+k+'</td><td>'+f.n+'</td><td>'+CATS[f.j].n+'</td><td>'+f.e.split(/[,(]/)[0]+'</td></tr>';}});
+ $("#jur").innerHTML='<h3>Jurnal penjelajah</h3><p style="margin:2px 0">Misi: temukan semua kenampakan ('+n+' dari '+t+').</p><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+t+'" aria-valuenow="'+n+'"><div style="width:'+(n/t*100)+'%"></div></div><div class="chips">'+chips+'</div>'+(n===t?'<p class="msg">&#10003; Hebat! Semua kenampakan sudah kamu jelajahi. </p>':'')+'<details class="tbl"><summary>Lembar pengamatan (terisi otomatis)</summary>'+(rows?'<table><tr><th>No</th><th>Kenampakan</th><th>Jenis</th><th>Contoh</th></tr>'+rows+'</table>':'<p style="color:var(--mut)">Belum ada data. Temukan kenampakan dulu.</p>')+'</details>';
+}
+$("#jur").addEventListener("click",function(e){var b=e.target.closest(".chip");if(b)select(b.dataset.id,{src:"chip"});});
+
+function select(id,o){
+ o=o||{};var f=FM[id];if(!f)return;
+ sel=id;seen[id]=true;
+ $$(".pin").forEach(function(p){p.classList.toggle("sel",p.dataset.id===id);if(seen[p.dataset.id])p.classList.add("seen");});
+ map1.update();showInfo(f);renderJur();
+ if(o.src!=="tour"&&f.x!=null)scrollToX(f.x,mode==="pano"?undefined:false);
+ if(f.lon!=null&&!(o.src==="tour"&&mode==="map"))xhTo(f,mode==="map"&&o.src!=="tour"?650:0);
+ if(o.src==="chip"&&mode==="map")map1.region(f.reg);
+}
+
+/* ---------- penampang ---------- */
+function layoutPano(){
+ var h=pano.clientHeight;if(!h)return;
+ scale=h/H;psvg.setAttribute("viewBox","0 0 "+W+" "+H);psvg.setAttribute("width",Math.round(W*scale));psvg.setAttribute("height",h);
+ var r="";[0,1000,2000,3000,4000].forEach(function(m){r+='<i style="top:'+((SEA-m/MPP)*scale).toFixed(1)+'px">'+(m?fmt(m):"0")+' m</i>';});
+ ruler.innerHTML=r;updateReadout();syncSeek();
+}
+var rq=0;
+function updateReadout(){
+ var cx=clamp((pano.scrollLeft+pano.clientWidth/2)/scale,0,W),e=ge(cx),h="";
+ if(e>=0)h='<span>Ketinggian: '+fmt(e)+' m dpl</span><span>Suhu \u2248 '+temp(e)+' \u00b0C</span>';
+ else h='<span>Dasar laut: kedalaman '+fmt(-e)+' m</span>';
+ var near=null,bd=110;F.forEach(function(f){if(f.x!=null){var d=Math.abs(f.x-cx);if(d<bd){bd=d;near=f;}}});
+ if(near)h+='<span>Dekat: '+near.n+'</span>';
+ readout.innerHTML=h;
+}
+function syncSeek(){var m=Math.max(1,pano.scrollWidth-pano.clientWidth);seek.value=Math.round(pano.scrollLeft/m*1000);}
+pano.addEventListener("scroll",function(){if(rq)return;rq=requestAnimationFrame(function(){rq=0;updateReadout();syncSeek();});});
+function scrollToX(x,smooth){
+ var t=clamp(x*scale-pano.clientWidth/2,0,pano.scrollWidth-pano.clientWidth);
+ if(smooth===false)pano.scrollLeft=t;else pano.scrollTo({left:t,behavior:"smooth"});
+}
+seek.addEventListener("input",function(){
+ tourStop();
+ if(mode==="map"){
+  var L=seqList();if(!L.length)return;
+  var pos=seek.value/1000*(L.length-1),i=Math.min(L.length-1,Math.floor(pos)),j=Math.min(L.length-1,i+1),r=pos-i,A=L[i],B=L[j];
+  map1.setXh(mx(A.lon)+(mx(B.lon)-mx(A.lon))*r,my(A.lat)+(my(B.lat)-my(A.lat))*r);
+  var near=r<.5?A:B;if(map1.reg()!==near.reg&&seek.dataset.rg!==near.reg){seek.dataset.rg=near.reg;map1.region(near.reg);}
+  return;
+ }
+ pano.scrollLeft=seek.value/1000*Math.max(1,pano.scrollWidth-pano.clientWidth);
+});
+$("#pins").addEventListener("click",function(e){var p=e.target.closest(".pin");if(!p)return;tourStop();select(p.dataset.id,{src:"pin"});});
+$("#pins").addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var p=e.target.closest(".pin");if(!p)return;e.preventDefault();tourStop();select(p.dataset.id,{src:"pin"});});
+var dr=null;
+pano.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse"||e.button!==0||e.target.closest(".pin"))return;tourStop();dr={x:e.clientX,s:pano.scrollLeft};pano.classList.add("drag");try{pano.setPointerCapture(e.pointerId);}catch(x){}});
+pano.addEventListener("pointermove",function(e){if(dr)pano.scrollLeft=dr.s-(e.clientX-dr.x);});
+function endDrag(){dr=null;pano.classList.remove("drag");}
+pano.addEventListener("pointerup",endDrag);pano.addEventListener("pointercancel",endDrag);
+pano.addEventListener("touchstart",function(){tourStop();},{passive:true});
+pano.addEventListener("wheel",function(){tourStop();},{passive:true});
+$("#clab").addEventListener("change",function(){psvg.classList.toggle("nolab",!this.checked);$("#mapbox1").classList.toggle("showlab",this.checked);});
+$("#cfil").addEventListener("change",function(){tourStop();filt=this.value;$$(".pin").forEach(function(p){p.classList.toggle("dim",!passes(FM[p.dataset.id]));});map1.update();});
+
+/* ---------- bantu: urutan, progres, pembacaan peta ---------- */
+function setProg(p){tprog.style.width=p+"%";mtprog.style.width=p+"%";}
+function seqList(){return F.filter(function(f){return f.x!=null&&passes(f);}).sort(function(a,b){return a.x-b.x;});}
+function dec(n,d){return n.toFixed(d).replace(".",",");}
+function updateMReadout(){
+ var p=map1.xh();if(!p)return;
+ var lon=p.x/20+95,lat=6.5-p.y/20,near=null,bd=1e9;
+ seqList().forEach(function(f){var d=Math.sqrt(Math.pow(mx(f.lon)-p.x,2)+Math.pow(my(f.lat)-p.y,2));if(d<bd){bd=d;near=f;}});
+ var h='<span>'+dec(Math.abs(lon),2)+'\u00b0 BT, '+dec(Math.abs(lat),2)+'\u00b0 '+(lat>=0?"LU":"LS")+'</span>';
+ if(near&&bd<28){var e=ge(near.x);h+='<span>Dekat: '+near.n+'</span><span>Wilayah: '+REG[near.reg].n+'</span>'+(e>=0?'<span>Ketinggian: '+fmt(e)+' m dpl</span>':'');}
+ $("#mreadout").innerHTML=h;
+}
+function xhTo(f,dur){map1.glide(mx(f.lon),my(f.lat),dur);}
+
+/* ---------- tur otomatis ---------- */
+var tour={on:false,i:0,ph:0,t0:0,from:0,to:0,dur:1000,list:[]},DWELL=4300;
+function tourStart(restart){
+ if(tour.on)return;
+ tour.list=seqList();
+ if(!tour.list.length)return;
+ var cx=(pano.scrollLeft+pano.clientWidth/2)/scale,i=0;
+ if(!restart){
+  if(mode==="map"){var k0=sel?tour.list.indexOf(FM[sel]):-1;i=k0>=0?k0+1:0;if(i>=tour.list.length)i=0;}
+  else{i=-1;tour.list.forEach(function(f,k){if(i<0&&f.x>cx+30)i=k;});if(i<0)i=0;}
+ }
+ tour.i=i;tour.on=true;$("#bplay").innerHTML="&#10074;&#10074; Jeda";
+ tourMove(performance.now());requestAnimationFrame(tourTick);
+}
+function tourMove(t){
+ var f=tour.list[tour.i];tour.ph=0;tour.t0=t;tour.from=pano.scrollLeft;
+ if(mode==="map"){var c=map1.xh(),chg=map1.reg()!==f.reg;tour.tx=mx(f.lon);tour.ty=my(f.lat);tour.fx=chg?tour.tx-70:c.x;tour.fy=chg?tour.ty-35:c.y;tour.dur=1400;setProg(0);map1.region(f.reg);return;}
+ tour.to=clamp(f.x*scale-pano.clientWidth/2,0,pano.scrollWidth-pano.clientWidth);
+ tour.dur=clamp(Math.abs(tour.to-tour.from)/0.45,800,2600);setProg(0);
+}
+function tourTick(t){
+ if(!tour.on)return;
+ var f=tour.list[tour.i];
+ if(tour.ph===0){
+  if(VO.busy){tour.t0=t;requestAnimationFrame(tourTick);return;}
+  var p=clamp((t-tour.t0)/tour.dur,0,1),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  if(mode==="map")map1.setXh(tour.fx+(tour.tx-tour.fx)*e,tour.fy+(tour.ty-tour.fy)*e);else pano.scrollLeft=tour.from+(tour.to-tour.from)*e;
+  if(p>=1){tour.ph=1;tour.t0=t;select(f.id,{src:"tour"});}
+ }else{
+  var q=(t-tour.t0)/DWELL;setProg(Math.min(100,q*100));
+  if(mode==="map")seek.value=Math.round(tour.i/Math.max(1,tour.list.length-1)*1000);
+  if(q>=1&&!VO.busy){tour.i++;if(tour.i>=tour.list.length){tourStop();return;}tourMove(t);}
+ }
+ requestAnimationFrame(tourTick);
+}
+function tourStop(){
+ if(!tour.on)return;tour.on=false;$("#bplay").innerHTML="&#9654; Putar tur";setProg(0);
+}
+$("#bplay").addEventListener("click",function(){if(tour.on)tourStop();else tourStart(false);});
+$("#breplay").addEventListener("click",function(){tourStop();pano.scrollLeft=0;if(mode==="map")map1.region("all");tourStart(true);});
+
+/* ---------- peta ---------- */
+function createMap(root,o){
+ var svg=$("svg",root),ov=$(".ov",root),cur=REG.all.v.slice(),anim=0,reg="all",mks=[],tmp=[],xh=null,xa=0;
+ if(o.xh){var xv=document.createElement("div"),xhh=document.createElement("div"),xd=document.createElement("div");xv.className="xhv";xhh.className="xhh";xd.className="xhd";ov.appendChild(xv);ov.appendChild(xhh);ov.appendChild(xd);xh={x:mx(97),y:my(2)};}
+ F.forEach(function(f){
+  var b=document.createElement("button");b.type="button";b.className="mk "+f.j;b.setAttribute("aria-label",f.n);b.dataset.id=f.id;b.innerHTML=f.j+'<span class="nm">'+f.n+'</span>';
+  if(o.hide)b.style.display="none";
+  ov.appendChild(b);mks.push({f:f,el:b,x:mx(f.lon),y:my(f.lat)});
+  b.addEventListener("click",function(e){e.stopPropagation();if(o.onMarker)o.onMarker(f);});
+ });
+ function met(){var r=svg.getBoundingClientRect(),s=Math.min(r.width/cur[2],r.height/cur[3]);return{w:r.width,h:r.height,s:s,ox:(r.width-cur[2]*s)/2,oy:(r.height-cur[3]*s)/2};}
+ function proj(x,y){var m=met();return[m.ox+(x-cur[0])*m.s,m.oy+(y-cur[1])*m.s];}
+ function unproj(px,py){var m=met();return[(px-m.ox)/m.s+cur[0],(py-m.oy)/m.s+cur[1]];}
+ function layout(){
+  var m=met();if(!m.w)return;
+  mks.concat(tmp).forEach(function(k){k.el.style.left=(m.ox+(k.x-cur[0])*m.s).toFixed(1)+"px";k.el.style.top=(m.oy+(k.y-cur[1])*m.s).toFixed(1)+"px";});
+  if(xh){var px=(m.ox+(xh.x-cur[0])*m.s).toFixed(1)+"px",py=(m.oy+(xh.y-cur[1])*m.s).toFixed(1)+"px";xv.style.left=px;xhh.style.top=py;xd.style.left=px;xd.style.top=py;}
+ }
+ function setXh(x,y){xh.x=x;xh.y=y;layout();if(o.onXh)o.onXh(x,y);}
+ function glide(x,y,dur,done){
+  cancelAnimationFrame(xa);if(!xh)return;
+  if(!dur){setXh(x,y);if(done)done();return;}
+  var x0=xh.x,y0=xh.y,t0=performance.now();
+  function st(t){var p=Math.min(1,(t-t0)/dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;setXh(x0+(x-x0)*e,y0+(y-y0)*e);if(p<1)xa=requestAnimationFrame(st);else if(done)done();}
+  xa=requestAnimationFrame(st);
+ }
+ function setView(v){cur=v;svg.setAttribute("viewBox",v.map(function(n){return n.toFixed(2);}).join(" "));layout();}
+ function region(name){
+  reg=name;var to=REG[name].v,from=cur.slice(),t0=performance.now();cancelAnimationFrame(anim);
+  function step(t){var p=Math.min(1,(t-t0)/480),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;setView(from.map(function(v,i){return v+(to[i]-v)*e;}));if(p<1)anim=requestAnimationFrame(step);}
+  anim=requestAnimationFrame(step);
+  if(o.regs)$$("button",o.regs).forEach(function(b){b.setAttribute("aria-pressed",b.dataset.r===name?"true":"false");});
+  update();
+ }
+ function update(){mks.forEach(function(k){var f=k.f;k.el.classList.toggle("sel",sel===f.id&&!o.hide);k.el.classList.toggle("seen",!!seen[f.id]&&!o.hide);k.el.classList.toggle("sm",reg==="all");k.el.classList.toggle("dim",!o.hide&&!passes(f));});}
+ function addTmp(x,y,cls,txt){var b=document.createElement("div");b.className="mk tmp "+cls;b.textContent=txt;ov.appendChild(b);tmp.push({el:b,x:x,y:y});layout();}
+ function clearTmp(){tmp.forEach(function(k){k.el.remove();});tmp=[];}
+ if(o.regs){
+  Object.keys(REG).forEach(function(k){var b=document.createElement("button");b.type="button";b.dataset.r=k;b.textContent=REG[k].n;b.setAttribute("aria-pressed",k==="all"?"true":"false");b.addEventListener("click",function(){region(k);});o.regs.appendChild(b);});
+ }
+ if(o.onTap)root.addEventListener("click",function(e){var r=svg.getBoundingClientRect();o.onTap(e.clientX-r.left,e.clientY-r.top);});
+ update();
+ return{region:region,setXh:setXh,glide:glide,xh:function(){return xh;},update:update,layout:layout,proj:proj,unproj:unproj,addTmp:addTmp,clearTmp:clearTmp,root:root,reg:function(){return reg;}};
+}
+var map1=createMap($("#mapbox1"),{regs:$("#regs"),xh:true,onXh:function(){updateMReadout();},onMarker:function(f){tourStop();select(f.id,{src:"marker"});}});
+
+function setMode(m){
+ mode=m;$("#v-pano").hidden=m!=="pano";$("#v-map").hidden=m!=="map";
+ $("#m-pano").setAttribute("aria-pressed",m==="pano");$("#m-map").setAttribute("aria-pressed",m==="map");
+ tourStop();
+ if(m==="pano"){layoutPano();if(sel&&FM[sel].x!=null)scrollToX(FM[sel].x,false);}else{map1.layout();map1.update();var f0=sel?FM[sel]:seqList()[0];if(f0)map1.setXh(mx(f0.lon),my(f0.lat));seek.dataset.rg="";}
+ $("#hint").textContent=m==="pano"?"Geser gambar ke kiri-kanan, ketuk penanda untuk mempelajari kenampakannya. Garis putus-putus di tengah menunjukkan ketinggian dan perkiraan suhu pada posisi itu.":"Ketuk penanda atau tekan Putar tur. Garis kuning mengikuti kenampakan yang sedang dibahas dan menunjukkan koordinat serta ketinggiannya. Pilih wilayah agar penanda tidak saling menumpuk.";
+}
+$("#m-pano").addEventListener("click",function(){setMode("pano");});
+$("#m-map").addEventListener("click",function(){if(mode==="map")return;setMode("map");pickVoice();say("Peta Nusantara. Garis kuning akan mengikuti kenampakan yang sedang dibahas.");tourStart(false);});
+
+/* ---------- kembali ke awal simulasi ---------- */
+function resetAll(){
+ tourStop();endDrag();sel=null;seen={};filt="all";
+ $("#cfil").value="all";$("#clab").checked=true;psvg.classList.remove("nolab");
+ $("#mapbox1").classList.add("showlab");
+ $$(".pin").forEach(function(p){p.classList.remove("sel","seen","dim");});
+ map1.clearTmp();map1.region("all");map1.update();seek.dataset.rg="";
+ setMode("pano");layoutPano();pano.scrollTo({left:0,behavior:"instant"});pano.scrollLeft=0;syncSeek();updateReadout();
+ var f0=seqList()[0];if(f0)map1.setXh(mx(f0.lon),my(f0.lat));seek.value=0;
+ showInfo(null);renderJur();$(".main").scrollTop=0;
+}
+/* ---------- tutup ---------- */
+$("#xbtn").addEventListener("click",function(){
+ tourStop();voStop();
+ try{window.parent&&window.parent!==window&&window.parent.postMessage({type:"geolab-close"},"*");}catch(e){}
+ try{window.close();}catch(e){}
+ setTimeout(function(){document.body.innerHTML="";try{location.href="about:blank";}catch(e){}},150);
+});
+
+/* ---------- halaman ---------- */
+function setTab(p){tourStop();say(TABV.lab);layoutPano();map1.layout();$(".main").scrollTop=0;}
+function navUpd(){$("#nb").disabled=true;$("#nf").disabled=true;}
+/* ---------- mulai ---------- */
+showInfo(null);renderJur();navUpd();$("#mapbox1").classList.add("showlab");setMode("pano");{var f00=seqList()[0];if(f00)map1.setXh(mx(f00.lon),my(f00.lat));}
+if(window.ResizeObserver){var ro=new ResizeObserver(function(){layoutPano();map1.layout();});ro.observe(document.body);}
+window.addEventListener("resize",function(){layoutPano();map1.layout();});
+layoutPano();
+window.__geolab={select:select,setMode:setMode,setTab:setTab,map1:map1,tourStart:tourStart,tourStop:tourStop};
+})();
+</script>
+</body>
+</html>
