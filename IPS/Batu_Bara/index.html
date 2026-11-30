@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Simulasi interaktif IPS Geografi kelas VII tentang pembentukan, jenis, dan pemanfaatan batu bara.">
+<title>Jejak Batu Bara — Simulasi IPS Geografi Kelas VII</title>
+<style>
+:root{--navy:#0a2158;--blue:#174a83;--sky:#d9e8f4;--gold:#ffca28;--ink:#17243a;--muted:#5e6c80;--paper:#fff;--green:#2b806b;--line:#d8e0e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:Arial,"Segoe UI",sans-serif;background:var(--navy);color:var(--ink)}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:1600px;margin:auto;background:var(--navy)}
+header{height:68px;flex:none;display:flex;align-items:center;gap:12px;padding:0 18px;color:#fff}
+.logo{width:42px;height:42px;border-radius:8px;object-fit:contain;flex:none}
+#title{font-size:clamp(16px,2.1vw,23px);font-weight:750;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tools{display:flex;gap:7px}
+.ib{width:38px;height:38px;border:1px solid #ffffff55;border-radius:50%;background:#ffffff18;color:white;font-size:17px;cursor:pointer}
+.ib:hover{background:#ffffff35}.ib:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#stage{position:relative;flex:1;min-height:0;margin:0 10px;background:var(--sky);border-radius:8px;overflow:auto}
+.page{display:none;min-height:100%;padding:clamp(18px,3vw,38px);animation:appear .28s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--blue);font-weight:800}
+h1{font-size:clamp(28px,4vw,48px);line-height:1.08;color:var(--navy);margin:10px 0 12px}
+h2{font-size:clamp(22px,3vw,32px);color:var(--navy);margin:4px 0 12px}
+h3{margin:0 0 8px;color:var(--navy)}
+p{line-height:1.55;margin:8px 0}
+.lead{font-size:clamp(16px,1.8vw,20px);max-width:850px;color:#31445e}
+.card{background:#ffffffed;border:1px solid #d6e0eb;border-radius:16px;padding:17px;box-shadow:0 7px 20px #16375a12}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:center;min-height:100%}
+.hero-art{background:linear-gradient(#b8d6e8,#e7f2f7);border-radius:22px;padding:12px;min-height:280px;display:grid;place-items:center}
+.pill{display:inline-block;background:#eaf1f8;color:var(--navy);padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700;margin:3px}
+button.action{border:0;border-radius:24px;background:var(--navy);color:white;padding:11px 20px;font-weight:700;cursor:pointer}
+button.action.gold{background:var(--gold);color:var(--navy)}
+button.secondary{border:1px solid #aab8ca;background:white;color:var(--navy);border-radius:22px;padding:9px 15px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.35;cursor:not-allowed}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:13px}
+input[type=range]{width:100%;accent-color:var(--navy);cursor:pointer}
+label{font-weight:700;font-size:14px}
+output{font-variant-numeric:tabular-nums;color:var(--blue);font-weight:800}
+.visual{background:linear-gradient(180deg,#d6e9f5,#f7fbfd);border-radius:14px;padding:12px;min-height:230px;display:grid;place-items:center;overflow:hidden}
+.coal{width:100%;max-width:420px;height:auto}
+.note{font-size:13px;color:var(--muted)}
+.stat{font-size:28px;font-weight:800;color:var(--navy)}
+.choice{display:block;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;margin:8px 0;cursor:pointer;color:var(--ink)}
+.choice:hover{border-color:var(--blue);background:#f4f8fc}
+.choice.selected{border:2px solid var(--blue);background:#eaf3fb}
+.feedback{padding:11px 13px;border-radius:10px;background:#eef5f2;color:#205c4d;margin-top:10px;min-height:42px}
+.tag{font-size:12px;color:var(--green);font-weight:800}
+footer{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:white;gap:10px;font-size:13px}
+#footBtns{display:flex;gap:7px}
+.fb{border:1px solid #ffffff70;background:transparent;color:white;border-radius:20px;padding:7px 13px;cursor:pointer;font-size:13px}
+.fb:hover,.fb[aria-pressed=true]{background:white;color:var(--navy)}
+#progress{height:4px;background:#ffffff35;position:absolute;bottom:0;left:0;right:0}
+#bar{height:100%;width:16.66%;background:var(--gold);transition:width .25s}
+table{border-collapse:collapse;width:100%;background:white;border-radius:10px;overflow:hidden;font-size:14px}
+td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{background:#eaf1f8;color:var(--navy)}
+.mini{font-size:12px;color:var(--muted)}
+
+/* Animasi pembelajaran */
+@keyframes floatLeaf{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(4deg)}}
+@keyframes sedimentDrop{0%{transform:translateY(-18px);opacity:.15}70%{opacity:1}100%{transform:translateY(0);opacity:1}}
+@keyframes pressurePulse{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes coalGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.55)}}
+@keyframes sampleIn{from{transform:scale(.75) rotate(-8deg);opacity:.3}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes steamRise{0%{transform:translateY(8px);opacity:0}35%{opacity:.8}100%{transform:translateY(-24px);opacity:0}}
+@keyframes turbineSpin{to{transform:rotate(360deg)}}
+@keyframes coalTravel{0%{transform:translateX(0)}100%{transform:translateX(145px)}}
+@keyframes shipSail{0%{transform:translateX(-28px)}100%{transform:translateX(28px)}}
+@keyframes routeDash{to{stroke-dashoffset:-36}}
+@keyframes softPulse{0%,100%{opacity:.55}50%{opacity:1}}
+#formationGraphic .leaf{transform-box:fill-box;transform-origin:center;animation:floatLeaf 2.6s ease-in-out infinite}
+#formationGraphic .sediment{animation:sedimentDrop 2.8s ease-out infinite;transform-box:fill-box;transform-origin:top}
+#formationGraphic .pressure{animation:pressurePulse 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#formationGraphic .coal-seam{animation:coalGlow 2.5s ease-in-out infinite}
+#sample{transform-box:fill-box;transform-origin:center;transition:fill .45s ease;animation:sampleIn .5s ease}
+#carbonBar,#waterBar,#heatBar{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+#useVisual .steam{animation:steamRise 2.2s ease-out infinite;transform-box:fill-box}
+#useVisual .steam.s2{animation-delay:.7s}#useVisual .steam.s3{animation-delay:1.4s}
+#useVisual .turbine{transform-box:fill-box;transform-origin:center;animation:turbineSpin 3s linear infinite}
+#transportGraphic .route{stroke-dasharray:9 8;animation:routeDash 2s linear infinite}
+#transportGraphic .ship{animation:shipSail 3.8s ease-in-out infinite alternate;transform-box:fill-box}
+#transportGraphic .cargo{animation:coalTravel 2.4s ease-in-out infinite alternate;transform-box:fill-box}
+#transportGraphic .location-dot{animation:softPulse 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#formationGraphic *,#sample,#useVisual *,#transportGraphic *{animation:none!important}}
+@media(max-width:760px){header{height:58px;padding:0 9px}.logo{width:36px;height:36px}.ib{width:33px;height:33px}#stage{margin:0 5px}.hero,.grid,.grid3{grid-template-columns:1fr}.hero-art{min-height:180px}.page{padding:18px}footer{height:auto;min-height:55px;padding:8px;flex-wrap:wrap}#footBtns{gap:4px}.fb{padding:6px 9px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <img class="logo" alt="Logo" src="data:image/webp;base64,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">
+ <div id="title">Jejak Batu Bara · IPS Geografi Kelas VII</div>
+ <div id="tools">
+  <button class="ib" id="home" title="Halaman awal" aria-label="Halaman awal">⌂</button>
+  <button class="ib" id="prevTop" title="Halaman sebelumnya" aria-label="Halaman sebelumnya">‹</button>
+  <button class="ib" id="nextTop" title="Halaman berikutnya" aria-label="Halaman berikutnya">›</button>
+  <button class="ib" id="sound" title="Suara narasi" aria-label="Aktifkan atau matikan suara">🔊</button>
+ </div>
+</header>
+<main id="stage">
+<section class="page active" data-name="Pengantar">
+ <div class="hero">
+  <div>
+   <div class="eyebrow">Simulasi interaktif · Ilmu Pengetahuan Sosial</div>
+   <h1>Jejak Batu Bara</h1>
+   <p class="lead">Dari sisa tumbuhan purba hingga menjadi sumber energi dan bahan industri. Amati proses pembentukannya, kenali jenisnya, lalu telusuri pemanfaatan batu bara di Indonesia.</p>
+   <div><span class="pill">SMP/MTs Kelas VII</span><span class="pill">Geografi · Sumber daya alam</span><span class="pill">6 halaman belajar</span></div>
+   <div class="controls"><button class="action gold" onclick="go(1)">Mulai belajar →</button><button class="secondary" onclick="toggleVoice()">▶ Dengarkan pengantar</button></div>
+   <p class="note">Gunakan tombol suara untuk mendengarkan narasi guru. Suara memakai fitur text-to-speech pada browser/perangkat.</p>
+  </div>
+  <div class="hero-art">
+   <svg class="coal" viewBox="0 0 520 330" role="img" aria-label="Ilustrasi lapisan tanah dan endapan batu bara">
+    <rect x="10" y="20" width="500" height="285" rx="18" fill="#dff0f8"/>
+    <path d="M10 135 Q90 110 170 132 T330 126 T510 130 V305 H10Z" fill="#8dba78"/>
+    <path d="M10 178 Q110 155 200 183 T390 174 T510 184 V305 H10Z" fill="#b77b4d"/>
+    <path d="M10 222 Q100 204 190 226 T390 218 T510 230 V305 H10Z" fill="#8b6348"/>
+    <path d="M25 260 Q140 244 245 260 T490 258" stroke="#252b32" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <g fill="#315b3e"><path d="M75 132l-8-55 8-20 8 20-5 55z"/><circle cx="75" cy="63" r="25"/><path d="M145 130l4-58 10-20 8 22-8 57z"/><circle cx="155" cy="57" r="24"/></g>
+    <g fill="#252b32"><ellipse cx="145" cy="259" rx="34" ry="10"/><ellipse cx="245" cy="258" rx="45" ry="11"/><ellipse cx="365" cy="259" rx="38" ry="10"/></g>
+    <g fill="#fff" font-size="14" font-weight="700"><text x="25" y="166">Lapisan sedimen</text><text x="25" y="205">Batuan</text><text x="25" y="286">Lapisan batu bara</text></g>
+    <g stroke="#fff" stroke-width="2" fill="none"><path d="M260 250L260 220L335 220"/><path d="M80 126L80 105L205 105"/></g>
+    <g fill="#16375a" font-size="13" font-weight="700"><text x="340" y="224">Endapan</text><text x="210" y="109">Vegetasi purba</text></g>
+   </svg>
+  </div>
+ </div>
+</section>
+
+<section class="page" data-name="Pembentukan">
+ <div class="eyebrow">01 · Proses geologi</div><h2>Bagaimana batu bara terbentuk?</h2>
+ <p class="lead">Batu bara merupakan sumber daya alam tambang berupa energi fosil. Pembentukannya berlangsung sangat lama dari sisa tumbuhan yang tertimbun dan mengalami perubahan karena tekanan serta panas.</p>
+ <div class="grid">
+  <div class="card">
+   <div class="visual">
+    <svg id="formationGraphic" viewBox="0 0 500 250" width="100%" role="img" aria-label="Animasi tahapan pembentukan batu bara">
+     <path class="sediment" d="M15 180H485" stroke="#8a6a4b" stroke-width="62"/><path class="sediment" d="M15 207H485" stroke="#a77b51" stroke-width="30"/>
+     <path class="leaf" d="M40 145Q80 130 120 145T200 145" stroke="#5e9c60" stroke-width="16" fill="none"/>
+     <path class="leaf" d="M105 140l-18-52m18 52l26-49m-26 49l-3-67" stroke="#31734d" stroke-width="7" fill="none"/>
+     <path d="M175 162H235" stroke="#174a83" stroke-width="4"/><path d="M225 153l12 9-12 9" fill="none" stroke="#174a83" stroke-width="4"/>
+     <path d="M255 160H315" stroke="#174a83" stroke-width="4"/><path d="M305 151l12 9-12 9" fill="none" stroke="#174a83" stroke-width="4"/>
+     <path class="coal-seam" d="M340 170Q390 145 460 170" stroke="#252b32" stroke-width="22" fill="none"/>
+     <g class="pressure" fill="#17375b" font-size="14" font-weight="700" text-anchor="middle"><text x="90" y="35">Tumbuhan</text><text x="205" y="35">Tertimbun</text><text x="300" y="35">Tekanan &amp; panas</text><text x="405" y="35">Batu bara</text></g>
+     <g class="pressure" stroke="#d18a2e" stroke-width="3" fill="none"><path d="M270 72v24m-7-7 7 7 7-7M300 72v24m-7-7 7 7 7-7"/></g>
+     <g fill="#5d6d7d" font-size="11" text-anchor="middle"><text x="90" y="55">di rawa purba</text><text x="205" y="55">sedimen</text><text x="285" y="55">selama jutaan tahun</text><text x="405" y="55">terbentuk</text></g>
+    </svg>
+   </div>
+   <div class="controls"><button class="secondary" onclick="animateFormation()">▶ Jalankan proses</button><span class="note" id="formationStatus">Tekan tombol untuk melihat urutan proses.</span></div>
+  </div>
+  <div class="card">
+   <h3>Amati perubahan kondisi</h3>
+   <p>Geser pengatur waktu geologi untuk melihat gambaran sederhana perubahan material organik.</p>
+   <label for="timeRange">Tahap pembentukan <output id="timeOut">1 / 4</output></label>
+   <input id="timeRange" type="range" min="1" max="4" step="1" value="1">
+   <div class="feedback" id="timeText">Sisa tumbuhan terkumpul di lingkungan rawa.</div>
+   <p class="note">Model konseptual untuk pembelajaran; bukan simulasi geokimia atau skala waktu sebenarnya.</p>
+  </div>
+ </div>
+</section>
+
+<section class="page" data-name="Jenis batu bara">
+ <div class="eyebrow">02 · Klasifikasi</div><h2>Mengenal jenis-jenis batu bara</h2>
+ <p class="lead">Batu bara memiliki tingkat kematangan dan kualitas yang berbeda. Pilih sampel untuk melihat karakteristik serta kecenderungan pemanfaatannya.</p>
+ <div class="grid">
+  <div class="card">
+   <div class="grid3" id="coalChoices">
+    <button class="choice selected" onclick="selectCoal(0)">Lignit<br><span class="mini">Batu bara muda</span></button>
+    <button class="choice" onclick="selectCoal(1)">Subbituminus</button>
+    <button class="choice" onclick="selectCoal(2)">Bituminus</button>
+   </div>
+   <button class="choice" onclick="selectCoal(3)">Antrasit</button>
+   <div class="visual" style="min-height:170px">
+    <svg viewBox="0 0 360 150" width="100%" aria-label="Contoh visual sampel batu bara">
+     <path id="sample" d="M70 90L92 40 160 27 220 45 275 93 250 123 110 125Z" fill="#76513b" stroke="#473326" stroke-width="5"/>
+     <path d="M105 55l54-15 49 15" stroke="#ffffff55" stroke-width="5" fill="none"/>
+    </svg>
+   </div>
+   <div id="coalInfo" class="feedback">Lignit: berwarna cokelat kehitaman, kadar air relatif tinggi, dan nilai kalor relatif rendah.</div>
+  </div>
+  <div class="card">
+   <h3>Bandingkan tingkat kualitas</h3>
+   <p class="note">Indikator berikut menunjukkan kecenderungan umum, bukan angka laboratorium.</p>
+   <label>Kandungan karbon (relatif)</label><div style="height:12px;background:#e5eaf0;border-radius:8px;overflow:hidden"><div id="carbonBar" style="height:100%;width:28%;background:#29445d"></div></div>
+   <label>Kadar air (relatif)</label><div style="height:12px;background:#e5eaf0;border-radius:8px;overflow:hidden"><div id="waterBar" style="height:100%;width:85%;background:#4b9fc2"></div></div>
+   <label>Nilai kalor (relatif)</label><div style="height:12px;background:#e5eaf0;border-radius:8px;overflow:hidden"><div id="heatBar" style="height:100%;width:25%;background:#d88936"></div></div>
+   <p id="coalUse" class="note">Pemanfaatan: terutama bahan bakar pembangkit listrik di dekat sumbernya.</p>
+  </div>
+ </div>
+ <p class="note">Urutan peringkat umum dari tingkat pembatubaraan lebih rendah ke lebih tinggi: lignit → subbituminus → bituminus → antrasit. Gambaran visual bukan foto sampel asli.</p>
+</section>
+
+<section class="page" data-name="Pemanfaatan">
+ <div class="eyebrow">03 · Kegiatan ekonomi</div><h2>Untuk apa batu bara dimanfaatkan?</h2>
+ <p class="lead">Batu bara digunakan sebagai sumber energi dan bahan pendukung beberapa kegiatan industri. Pilih sektor untuk melihat alur pemanfaatannya.</p>
+ <div class="grid3">
+  <button class="choice selected" onclick="showUse(0)">⚡ Pembangkit listrik</button>
+  <button class="choice" onclick="showUse(1)">🏭 Industri semen</button>
+  <button class="choice" onclick="showUse(2)">🔩 Industri besi dan baja</button>
+ </div>
+ <div class="grid" style="margin-top:12px">
+  <div class="card visual" id="useVisual">
+   <svg id="powerGraphic" viewBox="0 0 460 240" width="100%" aria-label="Animasi pembangkit listrik tenaga uap">
+    <rect x="20" y="160" width="420" height="50" rx="7" fill="#8e9eae"/>
+    <rect x="90" y="85" width="100" height="80" fill="#d6e1e9" stroke="#536b80" stroke-width="3"/>
+    <rect x="115" y="40" width="25" height="45" fill="#657d90"/><path class="steam" d="M128 40q-25-25 0-34q25 15 0 34" fill="#fff" opacity=".7"/><path class="steam s2" d="M143 38q-18-20 0-29q18 12 0 29" fill="#fff" opacity=".55"/><path class="steam s3" d="M113 39q-18-20 0-29q18 12 0 29" fill="#fff" opacity=".55"/>
+    <rect x="220" y="115" width="75" height="45" fill="#e3a44d" stroke="#815323" stroke-width="3"/>
+    <path d="M190 120H220M295 135H360" stroke="#174a83" stroke-width="6"/>
+    <circle cx="380" cy="130" r="25" fill="#fff" stroke="#174a83" stroke-width="5"/><g class="turbine"><path d="M380 110v40m-20-20h40" stroke="#174a83" stroke-width="4"/></g>
+    <g fill="#17375b" font-size="13" font-weight="700"><text x="85" y="190">Boiler</text><text x="220" y="190">Turbin</text><text x="350" y="190">Generator</text></g>
+   </svg>
+  </div>
+  <div class="card">
+   <div class="tag">ALUR PEMANFAATAN</div><h3 id="useTitle">Pembangkit listrik tenaga uap</h3>
+   <p id="useDesc">Batu bara dibakar untuk memanaskan air. Uap bertekanan memutar turbin yang terhubung dengan generator sehingga menghasilkan listrik.</p>
+   <div class="feedback" id="useFact">Energi kimia dalam batu bara diubah menjadi energi panas, gerak, lalu energi listrik.</div>
+   <p class="note">Pemanfaatan batu bara menghasilkan emisi dan limbah, sehingga perlu pengendalian pencemaran serta pengelolaan yang bertanggung jawab.</p>
+  </div>
+ </div>
+</section>
+
+<section class="page" data-name="Batu bara di Indonesia">
+ <div class="eyebrow">04 · Ruang dan konektivitas</div><h2>Batu bara di Indonesia</h2>
+ <p class="lead">Dalam buku <i>Mahir IPS 1</i> kelas VII, batu bara disebut sebagai salah satu sumber daya tambang energi Indonesia. Persebarannya terutama terdapat di Sumatra Selatan, Kalimantan Timur, dan Kalimantan Selatan.</p>
+ <div class="grid">
+  <div class="card">
+   <h3>Alur antarruang</h3>
+   <svg id="transportGraphic" viewBox="0 0 500 280" width="100%" role="img" aria-label="Animasi distribusi batu bara dari Kalimantan dan Sumatra ke Jawa">
+    <rect x="10" y="10" width="480" height="260" rx="16" fill="#eaf4fa"/>
+    <path d="M95 65l35-15 32 22-12 35-34 5-25-23z" fill="#9ab68d" stroke="#5e8060" stroke-width="2"/>
+    <path d="M245 75l34-20 25 24-8 54-32 15-25-34z" fill="#9ab68d" stroke="#5e8060" stroke-width="2"/>
+    <path d="M165 180l32-8 15 14-15 12-35-5z" fill="#9ab68d" stroke="#5e8060" stroke-width="2"/>
+    <path class="route" d="M130 100Q190 125 190 180M285 145Q260 165 205 185" stroke="#d18a2e" stroke-width="4" fill="none"/>
+    <path d="M182 172l10 9-13 3M198 174l-1 13 11-6" fill="none" stroke="#d18a2e" stroke-width="3"/>
+    <g fill="#17375b" font-size="14" font-weight="700"><text x="40" y="45">Sumatra Selatan</text><text x="300" y="45">Kalimantan Timur</text><text x="130" y="225">Jawa (PLTU)</text><text x="220" y="250" font-size="11">Transportasi laut / kereta api</text></g>
+    <circle class="location-dot" cx="125" cy="90" r="7" fill="#252b32"/><circle class="location-dot" cx="285" cy="110" r="7" fill="#252b32"/><circle class="location-dot" cx="190" cy="185" r="7" fill="#d18a2e"/>
+    <g class="ship" transform="translate(205 116)"><path d="M0 12h48l-8 12H10z" fill="#174a83"/><rect x="13" y="2" width="19" height="10" rx="2" fill="#fff" stroke="#174a83"/><path d="M-5 29q12-5 24 0t24 0" fill="none" stroke="#4b9fc2" stroke-width="3"/></g>
+    <g class="cargo" fill="#252b32"><circle cx="0" cy="0" r="4"/><circle cx="13" cy="-4" r="3"/><circle cx="24" cy="1" r="4"/></g>
+   </svg>
+   <p class="note">Diagram skematis, bukan peta persebaran rinci.</p>
+  </div>
+  <div class="card">
+   <h3>Hubungan daerah penghasil dan pengguna</h3>
+   <p><b>Daerah penghasil:</b> Kalimantan dan Sumatra Selatan.</p>
+   <p><b>Daerah pengolah/pengguna:</b> Jawa, termasuk pembangkit listrik tenaga uap.</p>
+   <p><b>Bentuk konektivitas:</b> pengangkutan melalui jalur laut dan kereta api.</p>
+   <div class="feedback">Keterkaitan antarruang membuat daerah yang memiliki sumber daya dapat memasok daerah yang membutuhkan.</div>
+  </div>
+ </div>
+</section>
+
+<section class="page" data-name="Uji pemahaman">
+ <div class="eyebrow">05 · Berlatih dan mengevaluasi</div><h2>Uji pemahamanmu</h2>
+ <p class="lead">Pilih jawaban paling tepat. Setelah menjawab, baca umpan balik untuk mengetahui alasan jawabannya.</p>
+ <div class="card">
+  <div class="tag" id="qCount">PERTANYAAN 1 DARI 4</div>
+  <h3 id="question">Batu bara terbentuk terutama dari ....</h3>
+  <div id="answers"></div>
+  <div class="feedback" id="quizFeedback" aria-live="polite">Pilih salah satu jawaban.</div>
+  <div class="controls"><button class="action" id="nextQ" onclick="nextQuestion()" disabled>Berikutnya →</button><span class="stat" id="score">0/4</span></div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h3>Refleksi</h3>
+  <p>Mengapa pemanfaatan batu bara perlu disertai pengelolaan lingkungan yang bertanggung jawab?</p>
+  <textarea id="reflection" rows="3" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font:inherit" placeholder="Tuliskan pendapatmu..."></textarea>
+ </div>
+</section>
+<div id="progress"><div id="bar"></div></div>
+</main>
+<footer>
+ <span id="pageLabel">Halaman 1 dari 6 · Pengantar</span>
+ <div id="footBtns">
+  <button class="fb" id="voiceFoot" onclick="toggleVoice()" aria-pressed="false">🔊 Narasi</button>
+  <button class="fb" onclick="repeatVoice()">Ulangi suara</button>
+  <button class="fb" onclick="go(current-1)" id="prev">← Kembali</button>
+  <button class="fb" onclick="go(current+1)" id="next">Lanjut →</button>
+ </div>
+</footer>
+</div>
+<script>
+const pages=[...document.querySelectorAll('.page')];let current=0,voiceOn=true,voices=[],activeUtterance=null;
+const narration=[
+"Selamat datang di simulasi Jejak Batu Bara. Pada pembelajaran ini kita akan mengenal proses pembentukan batu bara, jenis-jenisnya, serta pemanfaatannya. Kita juga akan melihat persebaran batu bara di Indonesia dan hubungan antarruang.",
+"Batu bara terbentuk dari sisa-sisa tumbuhan purba yang terkumpul di lingkungan rawa. Sisa tumbuhan tertimbun oleh lapisan sedimen. Dalam waktu geologi yang sangat lama, tekanan dan panas mengubah material organik tersebut menjadi batu bara. Proses ini disebut pembatubaraan.",
+"Batu bara memiliki beberapa peringkat, yaitu lignit, subbituminus, bituminus, dan antrasit. Secara umum, semakin tinggi peringkatnya, kandungan karbon dan nilai kalornya cenderung meningkat, sedangkan kadar airnya menurun. Karakteristik ini memengaruhi pemanfaatannya.",
+"Batu bara dimanfaatkan sebagai sumber energi, terutama untuk pembangkit listrik tenaga uap. Batu bara juga digunakan dalam industri semen sebagai bahan bakar kiln. Jenis batu bara bituminus tertentu dapat diolah menjadi kokas yang digunakan dalam proses pembuatan besi dan baja.",
+"Di Indonesia, batu bara terutama terdapat di Sumatra Selatan, Kalimantan Timur, dan Kalimantan Selatan. Batu bara dari wilayah penghasil dapat dikirim ke wilayah pengguna, misalnya dari Kalimantan ke Jawa untuk pembangkit listrik. Pengangkutan ini menunjukkan konektivitas antarruang.",
+"Sekarang, uji pemahamanmu. Ingat bahwa batu bara merupakan sumber daya alam tambang yang tidak terbarukan. Pemanfaatannya memberikan manfaat ekonomi dan energi, tetapi juga dapat menimbulkan dampak lingkungan. Karena itu, pengelolaannya perlu dilakukan secara bijaksana dan bertanggung jawab."
+];
+function loadVoices(){voices=speechSynthesis.getVoices()||[]}
+if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function chooseVoice(){let id=voices.filter(v=>/^id(-|_)?ID$/i.test(v.lang)||v.lang.toLowerCase()==='id');return id.find(v=>/male|andika|damayanti/i.test(v.name))||id[0]||voices.find(v=>v.lang.toLowerCase().startsWith('id'))||null}
+function speak(text){if(!voiceOn||!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='id-ID';u.rate=1;u.pitch=.88;u.volume=1;let v=chooseVoice();if(v)u.voice=v;activeUtterance=u;speechSynthesis.speak(u)}
+function toggleVoice(){voiceOn=!voiceOn;document.getElementById('sound').textContent=voiceOn?'🔊':'🔇';document.getElementById('voiceFoot').setAttribute('aria-pressed',voiceOn);if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();else speak(narration[current])}
+function repeatVoice(){speak(narration[current])}
+function go(n){n=Math.max(0,Math.min(pages.length-1,n));current=n;pages.forEach((p,i)=>p.classList.toggle('active',i===n));document.getElementById('pageLabel').textContent=`Halaman ${n+1} dari 6 · ${pages[n].dataset.name}`;document.getElementById('bar').style.width=((n+1)/6*100)+'%';document.getElementById('prev').disabled=n===0;document.getElementById('next').disabled=n===5;document.getElementById('prevTop').disabled=n===0;document.getElementById('nextTop').disabled=n===5;document.getElementById('stage').scrollTop=0;speak(narration[n])}
+document.getElementById('home').onclick=()=>go(0);document.getElementById('prevTop').onclick=()=>go(current-1);document.getElementById('nextTop').onclick=()=>go(current+1);document.getElementById('sound').onclick=toggleVoice;
+function animateFormation(){let i=1;const labels=['Sisa tumbuhan terkumpul di lingkungan rawa.','Sisa tumbuhan tertimbun oleh sedimen.','Tekanan dan panas bekerja selama waktu geologi yang sangat lama.','Material organik berubah menjadi batu bara.'];const out=document.getElementById('formationStatus');const range=document.getElementById('timeRange');if(window.formationTimer)clearInterval(window.formationTimer);range.value=1;updateTime();out.textContent=labels[0];window.formationTimer=setInterval(()=>{i++;out.textContent=labels[i-1]||labels[3];range.value=Math.min(i,4);updateTime();if(i>=4)clearInterval(window.formationTimer)},1250)}
+const timeLabels=['','Sisa tumbuhan terkumpul di lingkungan rawa.','Sisa tumbuhan tertimbun oleh lapisan sedimen.','Tekanan dan panas mengubah material organik secara bertahap.','Terbentuk batu bara setelah proses geologi yang sangat lama.'];
+function updateTime(){let v=+document.getElementById('timeRange').value;document.getElementById('timeOut').textContent=v+' / 4';document.getElementById('timeText').textContent=timeLabels[v]}
+document.getElementById('timeRange').oninput=updateTime;
+const coals=[
+ {name:'Lignit',color:'#76513b',carbon:28,water:85,heat:25,desc:'Berwarna cokelat kehitaman, kadar air relatif tinggi, dan nilai kalor relatif rendah.',use:'Umumnya digunakan sebagai bahan bakar pembangkit listrik, terutama dekat wilayah tambang.'},
+ {name:'Subbituminus',color:'#4c4540',carbon:48,water:65,heat:48,desc:'Berwarna cokelat tua hingga hitam, dengan tingkat pembatubaraan dan nilai kalor di atas lignit.',use:'Banyak dimanfaatkan sebagai bahan bakar pembangkit listrik.'},
+ {name:'Bituminus',color:'#292b30',carbon:72,water:35,heat:75,desc:'Umumnya berwarna hitam, lebih padat, dan memiliki nilai kalor relatif tinggi.',use:'Digunakan untuk pembangkit listrik dan industri; jenis tertentu dapat diolah menjadi kokas.'},
+ {name:'Antrasit',color:'#15191e',carbon:94,water:12,heat:92,desc:'Batu bara berperingkat tinggi, keras, mengilap, dan memiliki kandungan karbon tinggi.',use:'Digunakan sebagai bahan bakar dengan nilai kalor tinggi untuk kebutuhan tertentu.'}
+];
+function selectCoal(i){let c=coals[i];document.querySelectorAll('#coalChoices .choice').forEach((b,j)=>b.classList.toggle('selected',j===i));document.querySelectorAll('#coalChoices .choice').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));document.getElementById('sample').setAttribute('fill',c.color);document.getElementById('coalInfo').textContent=c.name+': '+c.desc;document.getElementById('carbonBar').style.width=c.carbon+'%';document.getElementById('waterBar').style.width=c.water+'%';document.getElementById('heatBar').style.width=c.heat+'%';document.getElementById('coalUse').textContent='Pemanfaatan: '+c.use}
+function showUse(i){const data=[
+ ['Pembangkit listrik tenaga uap','Batu bara dibakar untuk memanaskan air. Uap bertekanan memutar turbin yang terhubung dengan generator sehingga menghasilkan listrik.','Energi kimia dalam batu bara diubah menjadi energi panas, gerak, lalu energi listrik.'],
+ ['Industri semen','Batu bara dapat digunakan sebagai bahan bakar untuk menghasilkan panas tinggi pada tanur pembakaran atau kiln dalam proses pembuatan semen.','Panas membantu proses pengolahan bahan baku semen menjadi klinker.'],
+ ['Industri besi dan baja','Batu bara bituminus tertentu dapat diolah menjadi kokas. Kokas berperan sebagai bahan bakar dan pereduksi dalam tanur tinggi untuk menghasilkan besi.','Tidak semua batu bara dapat dijadikan kokas; diperlukan jenis dengan sifat tertentu.']
+ ];document.querySelectorAll('.grid3 .choice').forEach((b,j)=>b.classList.toggle('selected',j===i));document.getElementById('useTitle').textContent=data[i][0];document.getElementById('useDesc').textContent=data[i][1];document.getElementById('useFact').textContent=data[i][2]}
+const qs=[
+ {q:'Batu bara terbentuk terutama dari ....',a:['sisa tumbuhan purba yang tertimbun','batuan lava yang membeku','air laut yang menguap','pasir yang terkena angin'],c:0,e:'Benar. Sisa tumbuhan purba tertimbun sedimen dan berubah karena tekanan serta panas dalam waktu geologi yang sangat lama.'},
+ {q:'Urutan peringkat batu bara dari tingkat pembatubaraan rendah ke tinggi adalah ....',a:['Antrasit–bituminus–lignit–subbituminus','Lignit–subbituminus–bituminus–antrasit','Bituminus–lignit–antrasit–subbituminus','Subbituminus–antrasit–lignit–bituminus'],c:1,e:'Benar. Urutan umumnya dimulai dari lignit, subbituminus, bituminus, kemudian antrasit.'},
+ {q:'Salah satu pemanfaatan batu bara adalah ....',a:['bahan utama fotosintesis','pembangkit listrik tenaga uap','pembuatan air minum','menghasilkan oksigen'],c:1,e:'Benar. Batu bara dapat dibakar untuk menghasilkan panas yang digunakan dalam proses pembangkitan listrik.'},
+ {q:'Menurut materi buku Mahir IPS 1, batu bara dari Kalimantan dapat dikirim ke Jawa untuk ....',a:['bahan bakar PLTU','bahan baku sawah','pembuatan garam','menjadi sumber air'],c:0,e:'Benar. Buku menjelaskan batu bara dari Kalimantan dikirim ke Jawa untuk pembangkit listrik melalui konektivitas antarruang.'}
+];let qi=0,score=0,answered=false;
+function renderQ(){let q=qs[qi];answered=false;document.getElementById('qCount').textContent=`PERTANYAAN ${qi+1} DARI ${qs.length}`;document.getElementById('question').textContent=q.q;document.getElementById('answers').innerHTML='';q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+i)+'. '+a;b.onclick=()=>answer(i,b);document.getElementById('answers').appendChild(b)});document.getElementById('quizFeedback').textContent='Pilih salah satu jawaban.';document.getElementById('nextQ').disabled=true;document.getElementById('nextQ').textContent=qi===qs.length-1?'Selesai':'Berikutnya →';document.getElementById('score').textContent=score+'/'+qs.length}
+function answer(i,btn){if(answered)return;answered=true;let q=qs[qi];let all=[...document.querySelectorAll('#answers button')];all.forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add('selected')});if(i===q.c)score++;document.getElementById('quizFeedback').textContent=(i===q.c?'Tepat! ':'Belum tepat. Jawaban yang benar: '+q.a[q.c]+'. ')+q.e;document.getElementById('score').textContent=score+'/'+qs.length;document.getElementById('nextQ').disabled=false}
+function nextQuestion(){if(!answered)return;if(qi<qs.length-1){qi++;renderQ()}else{document.getElementById('question').textContent='Latihan selesai!';document.getElementById('answers').innerHTML='';document.getElementById('quizFeedback').textContent=`Skor akhir: ${score} dari ${qs.length}. Baca kembali bagian yang masih belum dipahami.`;document.getElementById('nextQ').disabled=true;document.getElementById('nextQ').textContent='Selesai';}}
+renderQ();selectCoal(0);updateTime();showUse(0);
+</script>
+</body></html>
